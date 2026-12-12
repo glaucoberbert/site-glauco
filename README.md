@@ -2,7 +2,7 @@
 
 Site de apresentação e gerador de contrato de um tecladista e vocalista de Muriaé/MG, que toca em casamentos, festas de 15 anos, formaturas, aniversários, chás revelação e outros eventos.
 
-**Site no ar:** [https://SEU-USUARIO.github.io/site-glauco/](https://github.com/glaucoberbert/site-glauco)
+**Site no ar:** https://github.com/glaucoberbert/site-glauco
 
 ## O que tem
 
