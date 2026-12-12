@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Glauco Berbert Piano e Voz</title>
 <meta name="claude:search" content="Site pessoal de um tecladista e vocalista de Muriaé, MG, que toca em casamentos, festas de 15 anos, formaturas, aniversários e outros eventos. A pessoa vê como funciona, os tipos de evento, os pacotes com e sem sonorização e as regras do contrato, e chama no WhatsApp. Visual preto e dourado, com a logo do artista.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -190,7 +195,23 @@
   .copiar { font: 700 .78rem var(--font-body); padding: 5px 12px; border-radius: 999px; border: 1.5px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
 
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn, .momentos li { transition: none; } .btn:hover { transform: none; } }
+
+  /* Celular: letras, botões e espaços maiores */
+  @media (max-width: 600px) {
+    body { font-size: 18px; }
+    .sec { padding-block: 56px; } .frase, .final { padding-block: 56px; } .hero { padding-block: 32px 48px; }
+    .logo { height: 42px; } .final .logo { height: 96px; }
+    .lead { font-size: 1.12rem; } .eyebrow { font-size: .8rem; }
+    .btn { padding: 1em 1.5em; font-size: 1.02rem; } .btn-small { padding: .7em 1.2em; font-size: .95rem; }
+    .acoes .btn, .final .btn, #pacotes > .wrap > .btn { width: 100%; }
+    .passo p, .regra p, .momentos span, details p, .fatos { font-size: 1.04rem; }
+    .momentos b, .regra h3 { font-size: 1.08rem; }
+    th, td { font-size: 1rem; } summary { font-size: 1.12rem; }
+    footer { font-size: 1rem; } .copiar { font-size: .9rem; padding: 8px 14px; }
+  }
 </style>
+</head>
+<body>
 
 <!-- Teclas de piano: um desenho de oitava (7 brancas + 5 pretas) reaproveitado em padrões -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -452,3 +473,5 @@
     });
   })();
 </script>
+</body>
+</html>

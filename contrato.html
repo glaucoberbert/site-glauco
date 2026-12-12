@@ -46,6 +46,20 @@
   #papel .ass { margin-top:30px; break-inside:avoid; } #papel .ass i { display:block; border-top:1px solid #111; width:330px; max-width:100%; margin-bottom:4px; }
   #papel table { width:100%; border-collapse:collapse; margin-top:8px; } #papel td, #papel th { border:1px solid #888; padding:5px 7px; text-align:left; font-size:10pt; vertical-align:top; }
   #papel th { background:#D9E2F3; } #papel .anexo { break-before:page; }
+  /* Celular: campos e botões grandes, uma coluna só */
+  @media screen and (max-width:640px) {
+    body { font-size:17px; }
+    .app { padding-top:20px; gap:20px; } h1 { font-size:1.5rem; }
+    fieldset { padding:14px 14px 18px; } label { font-size:1rem; }
+    input:not([type=checkbox]), select { padding:13px 14px; font-size:16px; }
+    .ck input { width:22px; height:22px; margin-top:3px; } .ck small { font-size:.92rem; }
+    .duo { grid-template-columns:1fr; }
+    .linha { grid-template-columns:1fr; padding:10px; border:1px solid var(--line); border-radius:8px; }
+    .linha input { padding:12px; font-size:16px; }
+    button { min-height:46px; font-size:1rem; } .barra .ouro { width:100%; }
+    .resumo { font-size:1.02rem; } .sub, .barra p { font-size:1rem !important; }
+    #papel { padding:20px 16px; font-size:12pt; overflow-x:auto; } #papel td, #papel th { font-size:11pt; }
+  }
   @page { size:A4; margin:18mm 16mm; }
   @media print {
     body { background:#fff; } .topo, form, .barra { display:none !important; }
