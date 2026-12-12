@@ -116,10 +116,12 @@
         <select name="pacote"><option value="A">A · sem sonorização · R$ 850,00</option><option value="B">B · com sonorização · R$ 1.200,00</option></select></label>
       <label>Valor combinado (só se for diferente da tabela)<input name="valor" type="number" min="0" step="0.01" inputmode="decimal" placeholder="ex.: 600"></label>
       <label class="ck"><input type="checkbox" name="taxa" checked><span>Cobrar taxa de deslocamento de R$ 60,00<small>Desmarque para isentar (cortesia).</small></span></label>
+      <label class="ck"><input type="checkbox" name="cortesia"><span>Incluir a cláusula de cortesia<small>Para quem tem desconto por ser conhecido. Preencha o valor combinado acima. Desmarcada, a cláusula não aparece e as seguintes se renumeram sozinhas.</small></span></label>
       <div class="resumo" id="resumo"></div>
     </fieldset>
 
     <fieldset><legend>Cláusulas opcionais</legend>
+      <p class="sub" style="margin:0 0 4px;font-size:.85rem">O que ficar desmarcado sai do contrato, e os números das cláusulas se ajustam.</p>
       <label class="ck"><input type="checkbox" name="ensaios" checked><span>Incluir ensaios (2 ensaios de 1h30)</span></label>
       <label class="ck"><input type="checkbox" name="midia" checked><span>Glauco pode levar 1 pessoa para gravar a apresentação dele</span></label>
     </fieldset>
@@ -206,7 +208,7 @@ function valores(d) {
   const base = custom > 0 ? custom : tabela;
   const total = base + (d.taxa ? DESLOC : 0);
   const sinal = Math.round(total * 50) / 100;
-  return { tabela, base, total, sinal, saldo: Math.round((total - sinal) * 100) / 100, cortesia: base < tabela };
+  return { tabela, base, total, sinal, saldo: Math.round((total - sinal) * 100) / 100 };
 }
 
 /* ============ 3) TEXTO DO CONTRATO (igual ao contrato.js) ============ */
@@ -221,103 +223,117 @@ function contrato(d) {
   const partes = ct(d.c1n, d.c1c, d.c1e) + (d.c2on ? `; e ${ct(d.c2n, d.c2c, d.c2e)}` : '');
   const quem = d.quem ? esc(d.quem) : sub(T.quem, '');
   const A = d.pacote === 'A';
-  const titulo = sub(T.titulo, d.nomeh);
 
   // Roteiro: linhas vazias são ignoradas; sem nenhuma, aparece "A definir"
   const linhas = rot.filter(r => r.m || r.s || r.o);
   const roteiro = (linhas.length ? linhas : [{ m: '', s: '', o: '' }]).map((r, i) =>
     `<tr><td>${i + 1}</td><td>${r.m ? esc(r.m) : 'A definir'}</td><td>${r.s ? esc(r.s) : 'A definir'}</td><td>${esc(r.o)}</td></tr>`).join('');
 
-  const sonora = A ? [
-    h('CLÁUSULA 8ª – DA SONORIZAÇÃO'),
-    q('8.1 No Pacote A, o CONTRATADO não fornece sonorização. Cabe aos CONTRATANTES providenciar, às suas expensas ou por meio de terceiros, sistema de som completo e em perfeito funcionamento, composto por: mesa de som e cabos necessários; microfone e cabos necessários; suporte para microfone; e caixas de som.'),
-    q('8.2 Neste contrato, a sonorização fica por parte dos CONTRATANTES, que respondem por sua disponibilização ainda que ela seja cedida ou providenciada por terceiros.'),
-    q('8.3 O equipamento deverá estar instalado e pronto para teste quando o CONTRATADO chegar ao local (cláusula 6.1). Operação da mesa de som: por pessoa indicada pelos CONTRATANTES ou, na falta, pelo CONTRATADO.'),
-    q('8.4 A falha, ausência ou indisponibilidade do equipamento providenciado pelos CONTRATANTES não caracteriza descumprimento pelo CONTRATADO nem dá direito a desconto ou devolução de valores.'),
-    q(`8.5 Se os CONTRATANTES não puderem providenciar o equipamento, deverão avisar o CONTRATADO até <b>30 dias</b> antes do evento. Nesse caso, o CONTRATADO poderá fornecê-lo (Pacote B), mediante acréscimo de <b>${R(EXTRA_SOM)}</b> e sujeito à sua disponibilidade.`),
-  ] : [
-    h('CLÁUSULA 8ª – DA SONORIZAÇÃO'),
-    q('8.1 No Pacote B, o CONTRATADO fornece a sonorização, composta por mesa de som e cabos necessários, microfone e cabos necessários, suporte para microfone e caixas de som, já incluída no valor da cláusula 7.1.'),
-    q('8.2 Os CONTRATANTES garantem ao CONTRATADO acesso ao local, no horário da cláusula 6.1, para a montagem e o teste do equipamento.'),
+  // ---- Como a numeração automática funciona ----
+  // I(texto, id)  = item numerado (ex.: 7.3). O "id" serve para outros itens apontarem para ele.
+  // N(texto)      = item sem número (ex.: as partes).
+  // se(cond, ...) = só entra no contrato se a condição for verdadeira.
+  // No texto, {i:id} vira o número do item (ex.: 7.7) e {c:id} vira o número da cláusula (ex.: 7ª).
+  const I = (h, id) => ({ h, id }), N = h => ({ h, nn: true });
+  const se = (c, ...x) => (c ? x : []);
+
+  const clausulas = [
+    { id: 'partes', t: 'DAS PARTES', it: [
+      N('<b>CONTRATADO:</b> Glauco Roberto Berbert Souza Costa, CPF nº 153.148.827-79, residente e domiciliado em Rua Alvarenga Peixoto, nº 145, Inconfidência I, Muriaé/MG, telefone (32) 98411-0428.'),
+      N(`<b>CONTRATANTES:</b> ${partes}.`),
+      ...se(d.menor, N(`<b>Parágrafo único.</b> O(s) responsável(is) legal(is) assina(m) como CONTRATANTE(S), em nome próprio e em benefício do(a) homenageado(a) ${p(d.nomeh, 18)}, que não assume obrigações de pagamento.`)),
+    ] },
+    { id: 'objeto', t: 'DO OBJETO', it: [
+      I(`O presente contrato tem por objeto a prestação, pelo CONTRATADO, de serviços musicais (piano e voz) ${sub(T.objeto, d.nomeh)}, a realizar-se em ${b(fmtData(d.data), 10)}, conforme o roteiro musical constante do <b>Anexo I</b>, incluindo o preparo do repertório${d.ensaios ? ' e a realização de ensaios prévios' : ''}.`),
+      I(`A prestação ${sub(T.escopo, d.duracao)}${d.tipo === 'casamento' ? '' : ', não abrangendo outros momentos da programação'}.`),
+    ] },
+    { id: 'repertorio', t: 'DO REPERTÓRIO', it: [
+      I('O repertório segue o Anexo I, respeitadas as versões reduzidas nele indicadas (por exemplo, somente a primeira parte, música inteira ou somente o refrão).'),
+      I('As músicas ainda pendentes, caso haja, serão definidas pelos CONTRATANTES até <b>30 dias</b> antes da data do evento.'),
+      I('Trocas de música solicitadas até <b>30 dias</b> antes do evento não terão custo. Após esse prazo, a troca dependerá de aceite do CONTRATADO, conforme o tempo disponível para o preparo.'),
+    ] },
+    // Cláusula inteira opcional: sem ensaios, ela some e as seguintes sobem de número
+    ...se(d.ensaios, { id: 'ensaios', t: 'DOS ENSAIOS', it: [
+      I('O estudo e o preparo individual do CONTRATADO são de sua responsabilidade e não contam como ensaio.'),
+      I('Ensaios adicionais, se solicitados, serão combinados à parte entre as partes.'),
+      I('Faltas comunicadas com no mínimo <b>24h</b> de antecedência serão reagendadas. Faltas sem esse aviso contarão como ensaio realizado.'),
+      I(`Estão incluídos até <b>2 (dois) ensaios</b> com ${quem}, com duração aproximada de <b>1h30</b> cada, em data e horário combinados com antecedência mínima de <b>7 dias</b>. O local e a infraestrutura dos ensaios ficam por conta dos CONTRATANTES.`),
+    ] }),
+    { id: 'data', t: 'DA DATA, HORÁRIO E LOCAL', it: [
+      I(`Data: ${p(fmtData(d.data), 10)}. Horário previsto de início: ${b(d.hora, 6)}. Local: ${b(d.local, 24)}${d.local ? '.' : ', a ser informado pelos CONTRATANTES até <b>60 dias</b> antes do evento.'}`, 'horario'),
+      I('Qualquer mudança de data, horário ou local depende de aceite do CONTRATADO, conforme sua disponibilidade.', 'muda'),
+    ] },
+    { id: 'execucao', t: 'DA EXECUÇÃO NO DIA DO EVENTO', it: [
+      I('O CONTRATADO chegará ao local com antecedência de <b>1h30</b> do horário previsto, para montagem e teste do instrumento.', 'chegada'),
+      I('Os CONTRATANTES garantem ao CONTRATADO espaço adequado, acesso ao local e, no mínimo, <b>1 (uma) tomada de energia</b> em funcionamento a até <b>1,8 metro</b> do local de montagem do instrumento (ou uma extensão maior para uso do CONTRATADO).'),
+      I(`Caso ${T.o} sofra atraso superior a <b>45 minutos</b> em relação ao horário previsto na cláusula {i:horario}, as horas excedentes serão cobradas à razão de <b>R$ 100,00</b> por hora, proporcionalmente ao tempo excedente.`),
+      I('O transporte do CONTRATADO e de seu instrumento é de responsabilidade do próprio CONTRATADO, mediante a taxa de deslocamento prevista na Cláusula {c:valor}.'),
+      I('Caso o evento ocorra fora de <b>Muriaé/MG</b>, as despesas de deslocamento, alimentação e hospedagem do CONTRATADO ficarão por conta dos CONTRATANTES, em valor a ser combinado previamente.'),
+    ] },
+    { id: 'valor', t: 'DO VALOR E DO PAGAMENTO', it: [
+      I(`Pelos serviços, os CONTRATANTES pagarão ao CONTRATADO o valor total de <b>${R(V.total)} (${extenso(V.total)})</b>, correspondente ao <b>Pacote ${d.pacote}</b> (${A ? 'sem sonorização' : 'com sonorização'}), nos termos da Cláusula {c:sonora}.`, 'total'),
+      // Cortesia: só existe quando marcada. Sem ela, o item some e os seguintes sobem de número
+      ...se(d.cortesia, I(`Os valores de tabela do CONTRATADO são ${R(PRECO.A)} (Pacote A) e ${R(PRECO.B)} (Pacote B). Os valores acima decorrem de desconto de cortesia concedido em caráter excepcional, em razão de laços familiares ou de amizade, não se estendendo a eventos futuros.`)),
+      I(`<b>Taxa de deslocamento:</b> ${R(DESLOC)} por evento realizado em Muriaé/MG. ` + (d.taxa ? 'Neste contrato, a taxa está <b>incluída</b> no valor total da cláusula {i:total}.' : `Neste contrato, a taxa fica <b>isenta</b>${d.cortesia ? ', a título de cortesia' : ''}.`)),
+      I(`<b>Sinal:</b> 50% do valor total (${R(V.sinal)}), pago <b>no ato da assinatura do contrato</b>, garantindo a reserva da data. Não havendo o pagamento do sinal no ato da assinatura, a data deixa de estar reservada e poderá ser liberada pelo CONTRATADO.`),
+      I(`<b>Saldo:</b> os 50% restantes (${R(V.saldo)}) serão pagos até <b>1 (um) dia</b> antes ${T.do}.`),
+      I('<b>Forma de pagamento:</b> dinheiro, Pix (chave CPF nº 153.148.827-79, em nome do CONTRATADO) ou cartão de débito ou crédito, este somente por aproximação, na maquininha do CONTRATADO. As taxas e os juros cobrados pela operadora da maquininha, inclusive em caso de parcelamento, ficam por conta dos CONTRATANTES, que pagarão o valor acrescido dessas taxas. O CONTRATADO dará quitação a cada pagamento recebido.'),
+      I('<b>Atraso:</b> o pagamento em atraso sujeitará os CONTRATANTES a multa de <b>2%</b> sobre o valor devido, acrescida de juros de <b>1%</b> ao mês, calculados proporcionalmente aos dias de atraso.', 'atraso'),
+      I('O atraso no pagamento do saldo não suspende a prestação do serviço na data ajustada, ressalvado o direito do CONTRATADO de cobrar o valor devido, com os acréscimos da cláusula {i:atraso}.'),
+      I('Este contrato, assinado pelas partes e por 2 (duas) testemunhas, constitui título executivo extrajudicial (art. 784, III, do Código de Processo Civil), podendo ser executado em caso de inadimplemento.'),
+    ] },
+    { id: 'sonora', t: 'DA SONORIZAÇÃO', it: A ? [
+      I('No Pacote A, o CONTRATADO não fornece sonorização. Cabe aos CONTRATANTES providenciar, às suas expensas ou por meio de terceiros, sistema de som completo e em perfeito funcionamento, composto por: mesa de som e cabos necessários; microfone e cabos necessários; suporte para microfone; e caixas de som.'),
+      I('Neste contrato, a sonorização fica por parte dos CONTRATANTES, que respondem por sua disponibilização ainda que ela seja cedida ou providenciada por terceiros.'),
+      I('O equipamento deverá estar instalado e pronto para teste quando o CONTRATADO chegar ao local (cláusula {i:chegada}). Operação da mesa de som: por pessoa indicada pelos CONTRATANTES ou, na falta, pelo CONTRATADO.'),
+      I('A falha, ausência ou indisponibilidade do equipamento providenciado pelos CONTRATANTES não caracteriza descumprimento pelo CONTRATADO nem dá direito a desconto ou devolução de valores.'),
+      I(`Se os CONTRATANTES não puderem providenciar o equipamento, deverão avisar o CONTRATADO até <b>30 dias</b> antes do evento. Nesse caso, o CONTRATADO poderá fornecê-lo (Pacote B), mediante acréscimo de <b>${R(EXTRA_SOM)}</b> e sujeito à sua disponibilidade.`),
+    ] : [
+      I('No Pacote B, o CONTRATADO fornece a sonorização, composta por mesa de som e cabos necessários, microfone e cabos necessários, suporte para microfone e caixas de som, já incluída no valor da cláusula {i:total}.'),
+      I('Os CONTRATANTES garantem ao CONTRATADO acesso ao local, no horário da cláusula {i:chegada}, para a montagem e o teste do equipamento.'),
+    ] },
+    { id: 'cancelamento', t: 'DO CANCELAMENTO, MULTA E REMARCAÇÃO', it: [
+      I('<b>Cancelamento pelos CONTRATANTES.</b> O sinal (50% do valor total) não será devolvido, pois remunera a reserva da data e o preparo do repertório, que impedem o CONTRATADO de aceitar outros compromissos. Nada além do sinal será cobrado em razão do cancelamento, e valores pagos acima do sinal serão devolvidos.'),
+      I('<b>Remarcação.</b> Os CONTRATANTES poderão pedir a remarcação da data quantas vezes for necessário, sem custo, desde que o pedido seja feito com pelo menos <b>30 dias</b> de antecedência da data original e a nova data esteja a pelo menos <b>60 dias</b> da data do pedido, sujeita à disponibilidade do CONTRATADO (cláusula {i:muda}). Fora dessas condições, aplicam-se as regras de cancelamento.'),
+      I('<b>Cancelamento pelo CONTRATADO.</b> Se o CONTRATADO cancelar por motivo não previsto na Cláusula {c:imprevistos}, devolverá integralmente os valores recebidos, acrescidos de multa de <b>10%</b> sobre o valor total do contrato.'),
+    ] },
+    { id: 'imprevistos', t: 'DOS IMPREVISTOS', it: [
+      I('<b>Impedimento do CONTRATADO.</b> Em caso de doença, acidente, luto ou outro impedimento grave e comprovado, o CONTRATADO avisará os CONTRATANTES imediatamente e procurará indicar músico substituto de nível equivalente, sujeito à aprovação dos CONTRATANTES. Não havendo substituto, os valores recebidos serão devolvidos integralmente, sem multa.'),
+      I(`<b>Caso fortuito ou força maior.</b> Eventos imprevisíveis e inevitáveis que impeçam a realização ${T.do} ou do serviço (como calamidade, interdição do local ou restrição legal) não geram multa para nenhuma das partes. A data será remarcada sem custo, conforme a disponibilidade do CONTRATADO; se não for possível, será devolvido o valor recebido, descontadas as despesas comprovadas já realizadas.`),
+    ] },
+    { id: 'direitos', t: 'DOS DIREITOS AUTORAIS E DA IMAGEM', it: [
+      I('Eventuais valores de direitos autorais pela execução pública das músicas, cobrados por entidades como o <b>ECAD</b> (Escritório Central de Arrecadação e Distribuição, entidade privada que arrecada e repassa a autores e compositores os direitos pela execução pública de músicas em eventos), quando devidos, são de responsabilidade dos CONTRATANTES, na condição de organizadores do evento, e não do CONTRATADO.'),
+      // Mídia: item opcional. Sem ele, o seguinte sobe de número
+      ...se(d.midia, I(`O CONTRATADO poderá levar até <b>1 (uma)</b> pessoa de sua confiança (como familiar, amigo ou filmmaker) para registrar fotos e vídeos da sua apresentação e divulgá-los em seu site e redes sociais, sem fins de lucro direto e sem exposição de dados pessoais dos CONTRATANTES. Essa pessoa ficará em local que não atrapalhe ${T.o}, os convidados ou os profissionais contratados pelos CONTRATANTES, sem qualquer custo a eles, que garantirão seu acesso ao local. A autorização de divulgação pode ser revogada por aviso escrito dos CONTRATANTES.`)),
+      I(`Os CONTRATANTES e seus convidados podem registrar ${T.o} para uso pessoal. O uso comercial de gravação em que apareça a apresentação do CONTRATADO depende de sua autorização.`),
+    ] },
+    { id: 'gerais', t: 'DAS DISPOSIÇÕES GERAIS E DO FORO', it: [
+      I('Qualquer alteração deste contrato deve ser feita por escrito e aceita pelas duas partes, por aditivo assinado ou por mensagem eletrônica (WhatsApp ou e-mail) com confirmação expressa dos CONTRATANTES e do CONTRATADO.'),
+      I('Este contrato e seu Anexo I substituem as conversas e propostas anteriores sobre o mesmo assunto.'),
+      I('Se alguma cláusula for considerada inválida, as demais continuam em vigor.'),
+      I('Os dados pessoais informados neste contrato serão usados apenas para sua formalização e execução, nos termos da Lei Geral de Proteção de Dados (Lei nº 13.709/2018).'),
+      I('Fica eleito o foro da comarca de <b>Muriaé/MG</b> para resolver conflitos deste contrato, com renúncia a qualquer outro.'),
+    ] },
   ];
 
+  // 1ª passada: dá os números às cláusulas e aos itens e anota onde cada "id" ficou
+  const ref = {};
+  clausulas.forEach((c, ci) => {
+    ref['c:' + c.id] = (ci + 1) + 'ª';
+    let k = 0;
+    c.it.forEach(x => { if (!x.nn) { k++; x.num = `${ci + 1}.${k}`; if (x.id) ref['i:' + x.id] = x.num; } });
+  });
+  // 2ª passada: escreve o texto trocando {i:...} e {c:...} pelos números finais
+  const resolver = s => s.replace(/\{([ic]):(\w+)\}/g, (_, t, id) => ref[t + ':' + id] || '?');
+  const corpo = clausulas.map((c, ci) =>
+    h(`CLÁUSULA ${ci + 1}ª – ${c.t}`) + c.it.map(x => q((x.num ? x.num + ' ' : '') + resolver(x.h))).join('')).join('');
+
   const assina = n => `<div class="ass"><i></i>${n}</div>`;
-  const html = [
+  return [
     '<h2>CONTRATO DE PRESTAÇÃO DE SERVIÇOS MUSICAIS</h2>',
-    `<p class="tipo">${titulo}</p>`,
+    `<p class="tipo">${sub(T.titulo, d.nomeh)}</p>`,
     q('Pelo presente instrumento particular, as partes abaixo identificadas ajustam entre si a prestação de serviços musicais, que se regerá pelas cláusulas e condições a seguir.'),
-
-    h('CLÁUSULA 1ª – DAS PARTES'),
-    q('<b>CONTRATADO:</b> Glauco Roberto Berbert Souza Costa, CPF nº 153.148.827-79, residente e domiciliado em Rua Alvarenga Peixoto, nº 145, Inconfidência I, Muriaé/MG, telefone (32) 98411-0428.'),
-    q(`<b>CONTRATANTES:</b> ${partes}.`),
-    d.menor ? q(`<b>Parágrafo único.</b> O(s) responsável(is) legal(is) assina(m) como CONTRATANTE(S), em nome próprio e em benefício do(a) homenageado(a) ${p(d.nomeh, 18)}, que não assume obrigações de pagamento.`) : '',
-
-    h('CLÁUSULA 2ª – DO OBJETO'),
-    q(`2.1 O presente contrato tem por objeto a prestação, pelo CONTRATADO, de serviços musicais (piano e voz) ${sub(T.objeto, d.nomeh)}, a realizar-se em ${b(fmtData(d.data), 10)}, conforme o roteiro musical constante do <b>Anexo I</b>, incluindo o preparo do repertório${d.ensaios ? ' e a realização de ensaios prévios' : ''}.`),
-    q(`2.2 A prestação ${sub(T.escopo, d.duracao)}${d.tipo === 'casamento' ? '' : ', não abrangendo outros momentos da programação'}.`),
-
-    h('CLÁUSULA 3ª – DO REPERTÓRIO'),
-    q('3.1 O repertório segue o Anexo I, respeitadas as versões reduzidas nele indicadas (por exemplo, somente a primeira parte, música inteira ou somente o refrão).'),
-    q('3.2 As músicas ainda pendentes, caso haja, serão definidas pelos CONTRATANTES até <b>30 dias</b> antes da data do evento.'),
-    q('3.3 Trocas de música solicitadas até <b>30 dias</b> antes do evento não terão custo. Após esse prazo, a troca dependerá de aceite do CONTRATADO, conforme o tempo disponível para o preparo.'),
-
-    h('CLÁUSULA 4ª – DOS ENSAIOS'),
-    ...(d.ensaios ? [
-      q('4.1 O estudo e o preparo individual do CONTRATADO são de sua responsabilidade e não contam como ensaio.'),
-      q('4.2 Ensaios adicionais, se solicitados, serão combinados à parte entre as partes.'),
-      q('4.3 Faltas comunicadas com no mínimo <b>24h</b> de antecedência serão reagendadas. Faltas sem esse aviso contarão como ensaio realizado.'),
-      q(`4.4 Estão incluídos até <b>2 (dois) ensaios</b> com ${quem}, com duração aproximada de <b>1h30</b> cada, em data e horário combinados com antecedência mínima de <b>7 dias</b>. O local e a infraestrutura dos ensaios ficam por conta dos CONTRATANTES.`),
-    ] : [q('Não há ensaios previstos neste contrato. Eventuais ensaios serão combinados à parte entre as partes.')]),
-
-    h('CLÁUSULA 5ª – DA DATA, HORÁRIO E LOCAL'),
-    q(`5.1 Data: ${p(fmtData(d.data), 10)}. Horário previsto de início: ${b(d.hora, 6)}. Local: ${b(d.local, 24)}${d.local ? '.' : ', a ser informado pelos CONTRATANTES até <b>60 dias</b> antes do evento.'}`),
-    q('5.2 Qualquer mudança de data, horário ou local depende de aceite do CONTRATADO, conforme sua disponibilidade.'),
-
-    h('CLÁUSULA 6ª – DA EXECUÇÃO NO DIA DO EVENTO'),
-    q('6.1 O CONTRATADO chegará ao local com antecedência de <b>1h30</b> do horário previsto, para montagem e teste do instrumento.'),
-    q('6.2 Os CONTRATANTES garantem ao CONTRATADO espaço adequado, acesso ao local e, no mínimo, <b>1 (uma) tomada de energia</b> em funcionamento a até <b>1,8 metro</b> do local de montagem do instrumento (ou uma extensão maior para uso do CONTRATADO).'),
-    q(`6.3 Caso ${T.o} sofra atraso superior a <b>45 minutos</b> em relação ao horário previsto na cláusula 5.1, as horas excedentes serão cobradas à razão de <b>R$ 100,00</b> por hora, proporcionalmente ao tempo excedente.`),
-    q('6.4 O transporte do CONTRATADO e de seu instrumento é de responsabilidade do próprio CONTRATADO, mediante a taxa de deslocamento prevista na Cláusula 7ª.'),
-    q('6.5 Caso o evento ocorra fora de <b>Muriaé/MG</b>, as despesas de deslocamento, alimentação e hospedagem do CONTRATADO ficarão por conta dos CONTRATANTES, em valor a ser combinado previamente.'),
-
-    h('CLÁUSULA 7ª – DO VALOR E DO PAGAMENTO'),
-    q(`7.1 Pelos serviços, os CONTRATANTES pagarão ao CONTRATADO o valor total de <b>${R(V.total)} (${extenso(V.total)})</b>, correspondente ao <b>Pacote ${d.pacote}</b> (${A ? 'sem sonorização' : 'com sonorização'}), nos termos da Cláusula 8ª.`),
-    q(V.cortesia
-      ? `7.2 Os valores de tabela do CONTRATADO são ${R(PRECO.A)} (Pacote A) e ${R(PRECO.B)} (Pacote B). Os valores acima decorrem de desconto de cortesia concedido em caráter excepcional, em razão de laços familiares ou de amizade, não se estendendo a eventos futuros.`
-      : `7.2 O valor acima corresponde à tabela de preços do CONTRATADO vigente na data da assinatura (${R(PRECO.A)} no Pacote A e ${R(PRECO.B)} no Pacote B).`),
-    q(`7.3 <b>Taxa de deslocamento:</b> ${R(DESLOC)} por evento realizado em Muriaé/MG. ` + (d.taxa ? 'Neste contrato, a taxa está <b>incluída</b> no valor total da cláusula 7.1.' : 'Neste contrato, a taxa fica <b>isenta</b>, a título de cortesia.')),
-    q(`7.4 <b>Sinal:</b> 50% do valor total (${R(V.sinal)}), pago <b>no ato da assinatura do contrato</b>, garantindo a reserva da data. Não havendo o pagamento do sinal no ato da assinatura, a data deixa de estar reservada e poderá ser liberada pelo CONTRATADO.`),
-    q(`7.5 <b>Saldo:</b> os 50% restantes (${R(V.saldo)}) serão pagos até <b>1 (um) dia</b> antes ${T.do}.`),
-    q('7.6 <b>Forma de pagamento:</b> dinheiro, Pix (chave CPF nº 153.148.827-79, em nome do CONTRATADO) ou cartão de débito ou crédito, este somente por aproximação, na maquininha do CONTRATADO. As taxas e os juros cobrados pela operadora da maquininha, inclusive em caso de parcelamento, ficam por conta dos CONTRATANTES, que pagarão o valor acrescido dessas taxas. O CONTRATADO dará quitação a cada pagamento recebido.'),
-    q('7.7 <b>Atraso:</b> o pagamento em atraso sujeitará os CONTRATANTES a multa de <b>2%</b> sobre o valor devido, acrescida de juros de <b>1%</b> ao mês, calculados proporcionalmente aos dias de atraso.'),
-    q('7.8 O atraso no pagamento do saldo não suspende a prestação do serviço na data ajustada, ressalvado o direito do CONTRATADO de cobrar o valor devido, com os acréscimos da cláusula 7.7.'),
-    q('7.9 Este contrato, assinado pelas partes e por 2 (duas) testemunhas, constitui título executivo extrajudicial (art. 784, III, do Código de Processo Civil), podendo ser executado em caso de inadimplemento.'),
-
-    ...sonora,
-
-    h('CLÁUSULA 9ª – DO CANCELAMENTO, MULTA E REMARCAÇÃO'),
-    q('9.1 <b>Cancelamento pelos CONTRATANTES.</b> O sinal (50% do valor total) não será devolvido, pois remunera a reserva da data e o preparo do repertório, que impedem o CONTRATADO de aceitar outros compromissos. Nada além do sinal será cobrado em razão do cancelamento, e valores pagos acima do sinal serão devolvidos.'),
-    q('9.2 <b>Remarcação.</b> Os CONTRATANTES poderão pedir a remarcação da data quantas vezes for necessário, sem custo, desde que o pedido seja feito com pelo menos <b>30 dias</b> de antecedência da data original e a nova data esteja a pelo menos <b>60 dias</b> da data do pedido, sujeita à disponibilidade do CONTRATADO (cláusula 5.2). Fora dessas condições, aplicam-se as regras de cancelamento.'),
-    q('9.3 <b>Cancelamento pelo CONTRATADO.</b> Se o CONTRATADO cancelar por motivo não previsto na Cláusula 10ª, devolverá integralmente os valores recebidos, acrescidos de multa de <b>10%</b> sobre o valor total do contrato.'),
-
-    h('CLÁUSULA 10ª – DOS IMPREVISTOS'),
-    q('10.1 <b>Impedimento do CONTRATADO.</b> Em caso de doença, acidente, luto ou outro impedimento grave e comprovado, o CONTRATADO avisará os CONTRATANTES imediatamente e procurará indicar músico substituto de nível equivalente, sujeito à aprovação dos CONTRATANTES. Não havendo substituto, os valores recebidos serão devolvidos integralmente, sem multa.'),
-    q(`10.2 <b>Caso fortuito ou força maior.</b> Eventos imprevisíveis e inevitáveis que impeçam a realização ${T.do} ou do serviço (como calamidade, interdição do local ou restrição legal) não geram multa para nenhuma das partes. A data será remarcada sem custo, conforme a disponibilidade do CONTRATADO; se não for possível, será devolvido o valor recebido, descontadas as despesas comprovadas já realizadas.`),
-
-    h('CLÁUSULA 11ª – DOS DIREITOS AUTORAIS E DA IMAGEM'),
-    q('11.1 Eventuais valores de direitos autorais pela execução pública das músicas, cobrados por entidades como o <b>ECAD</b> (Escritório Central de Arrecadação e Distribuição, entidade privada que arrecada e repassa a autores e compositores os direitos pela execução pública de músicas em eventos), quando devidos, são de responsabilidade dos CONTRATANTES, na condição de organizadores do evento, e não do CONTRATADO.'),
-    q(d.midia
-      ? `11.2 O CONTRATADO poderá levar até <b>1 (uma)</b> pessoa de sua confiança (como familiar, amigo ou filmmaker) para registrar fotos e vídeos da sua apresentação e divulgá-los em seu site e redes sociais, sem fins de lucro direto e sem exposição de dados pessoais dos CONTRATANTES. Essa pessoa ficará em local que não atrapalhe ${T.o}, os convidados ou os profissionais contratados pelos CONTRATANTES, sem qualquer custo a eles, que garantirão seu acesso ao local. A autorização de divulgação pode ser revogada por aviso escrito dos CONTRATANTES.`
-      : '11.2 Este contrato não inclui o registro de fotos e vídeos da apresentação pelo CONTRATADO ou por pessoa de sua indicação.'),
-    q(`11.3 Os CONTRATANTES e seus convidados podem registrar ${T.o} para uso pessoal. O uso comercial de gravação em que apareça a apresentação do CONTRATADO depende de sua autorização.`),
-
-    h('CLÁUSULA 12ª – DAS DISPOSIÇÕES GERAIS E DO FORO'),
-    q('12.1 Qualquer alteração deste contrato deve ser feita por escrito e aceita pelas duas partes, por aditivo assinado ou por mensagem eletrônica (WhatsApp ou e-mail) com confirmação expressa dos CONTRATANTES e do CONTRATADO.'),
-    q('12.2 Este contrato e seu Anexo I substituem as conversas e propostas anteriores sobre o mesmo assunto.'),
-    q('12.3 Se alguma cláusula for considerada inválida, as demais continuam em vigor.'),
-    q('12.4 Os dados pessoais informados neste contrato serão usados apenas para sua formalização e execução, nos termos da Lei Geral de Proteção de Dados (Lei nº 13.709/2018).'),
-    q('12.5 Fica eleito o foro da comarca de <b>Muriaé/MG</b> para resolver conflitos deste contrato, com renúncia a qualquer outro.'),
-
+    corpo,
     q('Por estarem justas e contratadas, as partes firmam este instrumento em 2 (duas) vias de igual teor, na presença de 2 (duas) testemunhas.'),
     `<p class="c">Muriaé/MG, ____ de ________________ de ______.</p>`,
     assina('CONTRATADO: Glauco Roberto Berbert Souza Costa'),
@@ -325,11 +341,9 @@ function contrato(d) {
     d.c2on ? assina(`CONTRATANTE: ${p(d.c2n, 22)}`) : '',
     assina('Testemunha 1: NOME – CPF'),
     assina('Testemunha 2: NOME – CPF'),
-
     `<div class="anexo"><h3 style="text-align:center">ANEXO I – ${T.anexo}</h3>`,
     `<table><thead><tr><th>Nº</th><th>Momento</th><th>Música</th><th>Observação</th></tr></thead><tbody>${roteiro}</tbody></table></div>`,
-  ];
-  return html.join('');
+  ].join('');
 }
 
 /* ============ 4) FORMULÁRIO ============ */
