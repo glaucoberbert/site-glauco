@@ -1,0 +1,19 @@
+SITE GLAUCO BERBERT - COMO TROCAR AS IMAGENS
+
+Estrutura:
+  index.html       site principal
+  contrato.html    formulario que gera o contrato em PDF (usa imagens/logo-ouro.png)
+  imagens/
+    logo-ouro.png   logo dourada (topo e final da pagina)
+    logo-branco.png logo branca (reserva)
+    hero.jpg        foto principal (topo da pagina)
+
+1) FOTO PRINCIPAL: salve sua foto na pasta imagens com o nome hero.jpg (substitui a atual).
+   No index.html ela aparece em:  <img class="foto" src="imagens/hero.jpg" ...>
+2) LOGO: imagens/logo-ouro.png, chamada em <img class="logo" src="imagens/logo-ouro.png" ...> (2 lugares).
+3) GALERIA: ponha as fotos em imagens/ e liste no fim do index.html, em "const FOTOS":
+     { src: 'imagens/galeria-1.jpg', alt: 'Descricao da foto' },
+   Com a lista vazia, a secao Galeria some.
+Dica: fotos em ate 1600 px de largura e menos de 400 KB cada deixam o site rapido.
+
+CONTRATO: precos e prazos ficam no comeco do <script> do contrato.html (PRECO, DESLOC, EXTRA_SOM).

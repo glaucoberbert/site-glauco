@@ -1,0 +1,16 @@
+# Arquivos do sistema e do editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Nada de dados de cliente no repositório (ele é público)
+*.docx
+*.pdf
+contratos-preenchidos/
+
+# Pacotes e cópias
+*.zip
+*.rar
+node_modules/

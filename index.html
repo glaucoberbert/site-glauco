@@ -1,0 +1,454 @@
+<title>Glauco Berbert Piano e Voz</title>
+<meta name="claude:search" content="Site pessoal de um tecladista e vocalista de Muriaé, MG, que toca em casamentos, festas de 15 anos, formaturas, aniversários e outros eventos. A pessoa vê como funciona, os tipos de evento, os pacotes com e sem sonorização e as regras do contrato, e chama no WhatsApp. Visual preto e dourado, com a logo do artista.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap">
+
+<!--
+  ONDE COLOCAR AS SUAS IMAGENS
+  Todas ficam na pasta "imagens", que fica AO LADO deste arquivo index.html.
+
+  1) Logo (cabeçalho e final da página): imagens/logo-ouro.png
+     No código, procure por:  <img class="logo" src="imagens/logo-ouro.png"
+  2) Foto principal (topo da página): imagens/hero.jpg
+     No código, procure por:  <img class="foto" src="imagens/hero.jpg"
+     Para trocar, salve a sua foto com o mesmo nome (hero.jpg) ou mude o nome aqui.
+  3) Galeria de fotos: coloque os arquivos na pasta imagens e liste os nomes em FOTOS,
+     no final deste arquivo (procure por "const FOTOS"). Sem fotos na lista, a seção não aparece.
+-->
+
+<style>
+  /* Layout: cabeçalho fixo, herói em duas colunas (texto + retrato que se funde no preto),
+     faixas escuras com fios dourados, chamada para o WhatsApp repetida a cada bloco grande. */
+  :root {
+    --bg: #050505;
+    --surface: #0F0E0B;
+    --surface-2: #161410;
+    --ink: #F3EEE3;
+    --muted: #A9A394;
+    --line: #2B2415;
+    --gold: #D4AF5E;
+    --gold-hi: #F1D88C;
+    --gold-lo: #A07A2C;
+    --gold-grad: linear-gradient(135deg, #A07A2C 0%, #E9CE82 38%, #B8903A 66%, #F1D88C 100%);
+    --on-gold: #17110A;
+    --key-w: #100F0C;
+    --key-b: #000000;
+    --key-line: #5B4A22;
+    --font-display: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+    --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --radius: 14px;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--font-body); }
+  /* Faixa que pinta a área do relógio/bateria do celular */
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 30; }
+  /* Textura sutil (ruído dourado) sobre a página toda */
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 40; opacity: .07; mix-blend-mode: screen;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .95  0 0 0 0 .8  0 0 0 0 .45  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  img, svg { max-width: 100%; }
+  a { color: inherit; }
+  h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
+  p { margin: 0; }
+  .ouro { color: var(--gold); background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
+  .wrap {
+    max-width: 1120px; margin-inline: auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  /* Botões */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; padding: .85em 1.6em; border-radius: 999px;
+         font: 700 .95rem/1.2 var(--font-display); letter-spacing: .03em; text-decoration: none; border: 1.5px solid transparent; cursor: pointer;
+         transition: transform .15s ease, filter .15s ease; }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  .btn-ouro { background: var(--gold-grad); color: var(--on-gold); box-shadow: 0 6px 22px rgba(212,175,94,.18), inset 0 1px 0 rgba(255,255,255,.35); }
+  .btn-linha { border-color: var(--gold); color: var(--gold-hi); background: transparent; }
+  .btn-small { padding: .6em 1.2em; font-size: .85rem; }
+  a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--gold-hi); outline-offset: 3px; }
+
+  /* Cabeçalho */
+  .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: rgba(5,5,5,.94); border-bottom: 1px solid var(--line); }
+  .top .wrap { display: flex; align-items: center; gap: 28px; padding-block: 10px; }
+  .marca { display: block; margin-right: auto; line-height: 0; }
+  .logo { height: 46px; width: auto; display: block; }
+  .menu { display: flex; gap: 24px; font: 500 .8rem/1 var(--font-display); letter-spacing: .12em; text-transform: uppercase; }
+  .menu a { text-decoration: none; color: var(--muted); }
+  .menu a:hover { color: var(--gold-hi); }
+  @media (max-width: 880px) { .menu { display: none; } }
+
+  /* Seções */
+  .sec { padding-block: 80px; scroll-margin-top: 70px; position: relative; }
+  .sec--faixa { background: var(--surface); border-block: 1px solid var(--line); }
+  .eyebrow { font: 700 .72rem/1.4 var(--font-display); letter-spacing: .24em; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; }
+  h2 { font-weight: 800; font-size: clamp(1.6rem, 3.4vw, 2.5rem); line-height: 1.12; text-transform: uppercase; letter-spacing: .01em; margin-bottom: 16px; }
+  .lead { color: var(--muted); max-width: 60ch; font-size: 1.06rem; }
+
+  /* Herói */
+  .hero { padding-block: 48px 72px; position: relative; overflow: hidden; }
+  .hero .curvas { position: absolute; left: -5%; bottom: -10px; width: 110%; height: 55%; opacity: .5; pointer-events: none; }
+  .hero .wrap { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .hero h1 { font-weight: 800; font-size: clamp(2.1rem, 4.7vw, 3.7rem); line-height: 1.05; text-transform: uppercase; letter-spacing: -.005em; margin-bottom: 22px; }
+  .hero p.lead { margin-bottom: 32px; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 12px; }
+  .retrato { margin: 0; position: relative; }
+  .foto { display: block; width: 100%; height: auto;
+          -webkit-mask-image: radial-gradient(ellipse 78% 82% at 50% 42%, #000 58%, transparent 100%);
+                  mask-image: radial-gradient(ellipse 78% 82% at 50% 42%, #000 58%, transparent 100%); }
+  @media (max-width: 860px) { .hero .wrap { grid-template-columns: 1fr; gap: 28px; } .retrato { max-width: 520px; margin-inline: auto; } }
+
+  /* Teclas de piano (separador) */
+  .divisor { display: block; width: 100%; height: 32px; border-block: 1px solid var(--key-line); }
+
+  /* Frase / apresentação */
+  .frase { background: var(--surface); border-block: 1px solid var(--line); padding-block: 84px; }
+  .frase blockquote { margin: 0; max-width: 28ch; font: 700 clamp(1.5rem, 3.4vw, 2.4rem)/1.25 var(--font-display); text-wrap: balance; }
+  .frase cite { display: block; margin-top: 22px; font: 700 .75rem/1.4 var(--font-display); letter-spacing: .22em; text-transform: uppercase; color: var(--gold); font-style: normal; }
+
+  /* Passo a passo (é uma sequência de verdade) */
+  .passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin-top: 44px; }
+  .passo { border-top: 1px solid var(--gold-lo); padding-top: 20px; }
+  .passo .n { font: 800 2.8rem/1 var(--font-display); }
+  .passo h3 { font-weight: 700; font-size: 1.15rem; text-transform: uppercase; letter-spacing: .04em; margin: 12px 0 8px; }
+  .passo p { color: var(--muted); }
+  @media (max-width: 860px) { .passos { grid-template-columns: 1fr; gap: 28px; } }
+
+  /* Momentos da cerimônia */
+  .momentos { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 40px 0 0; padding: 0; list-style: none; }
+  .momentos li { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 2px; min-width: 0; transition: border-color .2s ease; }
+  .momentos li:hover { border-color: var(--gold-lo); }
+  .momentos b { font: 700 .95rem/1.3 var(--font-display); }
+  .momentos span { color: var(--muted); font-size: .92rem; }
+  .nota { color: var(--muted); font-size: .95rem; margin-top: 22px; max-width: 70ch; }
+
+  /* Pacotes */
+  .tabela-wrap { overflow-x: auto; margin-top: 36px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 15px 18px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  tr:last-child td, tr:last-child th { border-bottom: 0; }
+  thead th { font: 700 1.05rem/1.25 var(--font-display); text-transform: uppercase; letter-spacing: .03em; vertical-align: bottom; }
+  thead th small { display: block; font: 700 .68rem/1.4 var(--font-display); letter-spacing: .2em; color: var(--gold); margin-bottom: 4px; }
+  thead th.destaque, td.destaque { background: rgba(212,175,94,.08); }
+  tbody th { font-weight: 500; width: 38%; }
+  .sim { color: var(--ink); font-weight: 500; white-space: nowrap; }
+  .sim::before { content: ""; display: inline-block; width: 6px; height: 11px; border: solid var(--gold); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) translateY(-2px); margin-right: 10px; }
+  .por-conta { color: var(--muted); }
+  .preco td, .preco th { font: 800 1.5rem/1.2 var(--font-display); }
+  .preco td { white-space: nowrap; }
+  .fatos { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 32px; margin: 28px 0 32px; padding: 0; list-style: none; color: var(--muted); font-size: .97rem; }
+  .fatos li { padding-left: 18px; position: relative; }
+  .fatos li::before { content: ""; position: absolute; left: 0; top: .6em; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+  @media (max-width: 520px) { th, td { padding: 12px 12px; } .sim { white-space: normal; } .preco td, .preco th { font-size: 1.15rem; } }
+
+  /* Contrato */
+  .regras { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 28px 36px; margin-top: 40px; }
+  .regra { border-top: 1px solid var(--gold-lo); padding-top: 14px; }
+  .regra h3 { font-weight: 700; font-size: 1rem; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+  .regra p { color: var(--muted); font-size: .98rem; }
+  .embreve { margin-top: 44px; padding: 24px 26px; border: 1.5px dashed var(--gold-lo); border-radius: var(--radius); display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; background: var(--surface-2); }
+  .embreve .tag { font: 800 .68rem/1 var(--font-display); letter-spacing: .16em; text-transform: uppercase; background: var(--gold-grad); color: var(--on-gold); padding: 6px 12px; border-radius: 999px; }
+  .embreve p { flex: 1 1 320px; min-width: 0; }
+
+  /* Outros eventos */
+  .outros { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0; margin-top: 36px; border-top: 1px solid var(--gold-lo); }
+  .outros div { padding: 22px 8px 0 0; font: 700 1rem/1.3 var(--font-display); text-transform: uppercase; letter-spacing: .08em; }
+  .outros div small { display: block; margin-top: 6px; font: 400 .92rem/1.5 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); }
+
+  /* Galeria (só aparece se FOTOS tiver itens) */
+  .galeria { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 36px; }
+  .galeria figure { margin: 0; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); }
+  .galeria img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+
+  /* Perguntas */
+  .faq { margin-top: 36px; max-width: 800px; border-top: 1px solid var(--line); }
+  details { border-bottom: 1px solid var(--line); }
+  summary { cursor: pointer; list-style: none; padding: 20px 40px 20px 0; font: 700 1.02rem/1.35 var(--font-display); position: relative; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font: 400 1.8rem/1 var(--font-body); color: var(--gold); }
+  details[open] summary::after { content: "−"; }
+  details p { padding: 0 40px 22px 0; color: var(--muted); }
+
+  /* Chamada final e rodapé */
+  .final { background: var(--surface); border-top: 1px solid var(--line); padding-block: 84px; text-align: left; }
+  .final .logo { height: 120px; margin-bottom: 28px; }
+  .final h2 { max-width: 20ch; }
+  .final p { color: var(--muted); margin: 6px 0 28px; max-width: 54ch; }
+  footer { padding-block: 32px 40px; font-size: .92rem; color: var(--muted); border-top: 1px solid var(--line); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: center; justify-content: space-between; }
+  footer b { color: var(--ink); font: 800 1rem/1.3 var(--font-display); letter-spacing: .06em; text-transform: uppercase; }
+  .contatos { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; }
+  .contatos a { color: var(--gold-hi); text-decoration: none; font-weight: 500; }
+  .fone { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .fone code { font: 500 1rem var(--font-body); color: var(--ink); user-select: all; }
+  .copiar { font: 700 .78rem var(--font-body); padding: 5px 12px; border-radius: 999px; border: 1.5px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn, .momentos li { transition: none; } .btn:hover { transform: none; } }
+</style>
+
+<!-- Teclas de piano: um desenho de oitava (7 brancas + 5 pretas) reaproveitado em padrões -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="oitava">
+      <rect x="0" y="0" width="20" height="64" fill="var(--key-w)" stroke="var(--key-line)"/>
+      <rect x="20" y="0" width="20" height="64" fill="var(--key-w)" stroke="var(--key-line)"/>
+      <rect x="40" y="0" width="20" height="64" fill="var(--key-w)" stroke="var(--key-line)"/>
+      <rect x="60" y="0" width="20" height="64" fill="var(--key-w)" stroke="var(--key-line)"/>
+      <rect x="80" y="0" width="20" height="64" fill="var(--key-w)" stroke="var(--key-line)"/>
+      <rect x="100" y="0" width="20" height="64" fill="var(--key-w)" stroke="var(--key-line)"/>
+      <rect x="120" y="0" width="20" height="64" fill="var(--key-w)" stroke="var(--key-line)"/>
+      <rect x="14" y="0" width="12" height="38" rx="2" fill="var(--key-b)" stroke="var(--key-line)"/>
+      <rect x="34" y="0" width="12" height="38" rx="2" fill="var(--key-b)" stroke="var(--key-line)"/>
+      <rect x="74" y="0" width="12" height="38" rx="2" fill="var(--key-b)" stroke="var(--key-line)"/>
+      <rect x="94" y="0" width="12" height="38" rx="2" fill="var(--key-b)" stroke="var(--key-line)"/>
+      <rect x="114" y="0" width="12" height="38" rx="2" fill="var(--key-b)" stroke="var(--key-line)"/>
+    </g>
+    <pattern id="teclas-p" width="70" height="32" patternUnits="userSpaceOnUse"><use href="#oitava" transform="scale(.5)"/></pattern>
+    <linearGradient id="fio" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#A07A2C" stop-opacity="0"/><stop offset=".5" stop-color="#E9CE82"/><stop offset="1" stop-color="#A07A2C" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="marca" href="#topo" aria-label="Glauco Berbert, tecladista e vocalista">
+      <img class="logo" src="imagens/logo-ouro.png" alt="Glauco Berbert">
+    </a>
+    <nav class="menu" aria-label="Seções do site">
+      <a href="#como">Como funciona</a>
+      <a href="#eventos">Eventos</a>
+      <a href="#pacotes">Pacotes</a>
+      <a href="#contrato">Contrato</a>
+      <a href="#perguntas">Perguntas</a>
+    </nav>
+    <a class="btn btn-ouro btn-small" href="https://wa.me/5532984110428?text=Ol%C3%A1%2C%20Glauco!%20Vi%20o%20seu%20site%20e%20quero%20saber%20sobre%20a%20m%C3%BAsica%20para%20o%20meu%20evento." target="_blank" rel="noopener">WhatsApp</a>
+  </div>
+</header>
+
+<main id="topo">
+  <section class="hero">
+    <!-- Linhas curvas douradas, como no seu flyer -->
+    <svg class="curvas" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 330 C 250 250, 520 380, 1200 150" fill="none" stroke="url(#fio)" stroke-width="1.2"/>
+      <path d="M0 360 C 300 290, 560 400, 1200 190" fill="none" stroke="url(#fio)" stroke-width="1"/>
+      <path d="M0 300 C 220 210, 500 350, 1200 110" fill="none" stroke="url(#fio)" stroke-width="1"/>
+    </svg>
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Tecladista e vocalista · Muriaé/MG</p>
+        <h1>Todo evento tem uma <span class="ouro">trilha sonora</span> inesquecível.</h1>
+        <p class="lead">Piano, teclado e voz ao vivo para casamentos, festas de 15 anos, formaturas, aniversários e outros eventos, com o repertório que você escolher.</p>
+        <div class="acoes">
+          <a class="btn btn-ouro" href="https://wa.me/5532984110428?text=Ol%C3%A1%2C%20Glauco!%20Vi%20o%20seu%20site%20e%20quero%20saber%20sobre%20a%20m%C3%BAsica%20para%20o%20meu%20evento." target="_blank" rel="noopener">Chamar no WhatsApp</a>
+          <a class="btn btn-linha" href="#como">Ver como funciona</a>
+        </div>
+      </div>
+      <figure class="retrato">
+        <img class="foto" src="imagens/hero.jpg" alt="Glauco Berbert, tecladista e vocalista, de braços cruzados">
+      </figure>
+    </div>
+  </section>
+
+  <svg class="divisor" aria-hidden="true"><rect width="100%" height="100%" fill="url(#teclas-p)"/></svg>
+
+  <section class="frase" aria-label="Apresentação">
+    <div class="wrap">
+      <blockquote>Como estudante de música há mais de 5 anos, aprendi que ela vai muito além do som: é <span class="ouro">sentimento, emoção e memória.</span></blockquote>
+      <cite>Glauco Berbert</cite>
+    </div>
+  </section>
+
+  <section class="sec" id="como">
+    <div class="wrap">
+      <p class="eyebrow">Como funciona</p>
+      <h2>Do primeiro “oi” ao último acorde.</h2>
+      <p class="lead">Tudo combinado por escrito, para você só se preocupar em viver o dia.</p>
+      <div class="passos">
+        <div class="passo">
+          <div class="n ouro">1</div>
+          <h3>Conversa pelo WhatsApp</h3>
+          <p>Você me conta o tipo de evento, a data, o clima e as músicas que sonha ouvir. Eu confirmo a minha agenda e indico o pacote ideal.</p>
+        </div>
+        <div class="passo">
+          <div class="n ouro">2</div>
+          <h3>Contrato e sinal</h3>
+          <p>Contrato claro, com o roteiro musical anexado. O sinal de 50% na assinatura reserva a sua data. O restante é pago até 1 dia antes do evento.</p>
+        </div>
+        <div class="passo">
+          <div class="n ouro">3</div>
+          <h3>Preparo e grande dia</h3>
+          <p>Eu preparo o repertório, ensaio com quem for cantar e chego 1h30 antes para montar o piano e testar tudo.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--faixa" id="eventos">
+    <div class="wrap">
+      <p class="eyebrow">Para cada ocasião</p>
+      <h2>Uma trilha sonora para cada momento.</h2>
+      <p class="lead">O repertório e o roteiro são montados com você, do jeito que o seu evento pede: músicas inteiras, só até o refrão ou em medley.</p>
+      <ul class="momentos">
+        <li><b>Casamentos</b><span>Entradas, alianças, homenagens e saída dos noivos.</span></li>
+        <li><b>Festas de 15 anos</b><span>Entrada da debutante, valsa e homenagens.</span></li>
+        <li><b>Formaturas</b><span>Entrada da turma, momentos de homenagem e encerramento.</span></li>
+        <li><b>Aniversários</b><span>Do parabéns ao repertório que a pessoa mais ama.</span></li>
+        <li><b>Chá revelação</b><span>Um momento especial para embalar a grande notícia.</span></li>
+        <li><b>Eventos em geral</b><span>Conta a sua ideia que a gente vê como fazer.</span></li>
+      </ul>
+      <p class="nota">Esses são exemplos. Se o seu evento não está na lista, é só chamar no WhatsApp.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="pacotes">
+    <div class="wrap">
+      <p class="eyebrow">Pacotes</p>
+      <h2>Com ou sem a sonorização.</h2>
+      <p class="lead">Se o local, o DJ ou a organização do evento já tem mesa, microfone e caixas, o Pacote A basta. Se não, eu levo tudo.</p>
+      <div class="tabela-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col"><small>O que está incluso</small></th>
+              <th scope="col"><small>Pacote A</small>Sem sonorização</th>
+              <th scope="col" class="destaque"><small>Pacote B</small>Completo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Piano próprio e suporte</th><td class="sim">Incluso</td><td class="sim destaque">Incluso</td></tr>
+            <tr><th scope="row">Piano e voz no evento</th><td class="sim">Incluso</td><td class="sim destaque">Incluso</td></tr>
+            <tr><th scope="row">Preparo do repertório</th><td class="sim">Incluso</td><td class="sim destaque">Incluso</td></tr>
+            <tr><th scope="row">Ensaios, quando alguém canta</th><td class="sim">Incluso</td><td class="sim destaque">Incluso</td></tr>
+            <tr><th scope="row">Mesa de som e cabos</th><td class="por-conta">Por conta de vocês</td><td class="sim destaque">Incluso</td></tr>
+            <tr><th scope="row">Microfone e suporte</th><td class="por-conta">Por conta de vocês</td><td class="sim destaque">Incluso</td></tr>
+            <tr><th scope="row">Caixas de som</th><td class="por-conta">Por conta de vocês</td><td class="sim destaque">Incluso</td></tr>
+            <tr class="preco"><th scope="row">Valor</th><td class="ouro">R$ 850,00</td><td class="destaque"><span class="ouro">R$ 1.200,00</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="fatos">
+        <li>Eventos em Muriaé/MG têm taxa de deslocamento de R$ 60,00. Fora da cidade, as despesas de viagem são combinadas antes.</li>
+        <li>Pagamento em dinheiro, Pix ou cartão por aproximação. As taxas da maquininha ficam por conta de quem contrata.</li>
+        <li>A data só fica reservada depois do sinal de 50%. Vale falar comigo cedo.</li>
+        <li>O valor vale para a apresentação combinada no contrato. Duração, horário e roteiro são definidos antes, e tempo extra é cobrado por hora.</li>
+      </ul>
+      <a class="btn btn-ouro" href="https://wa.me/5532984110428?text=Ol%C3%A1%2C%20Glauco!%20Quero%20saber%20se%20voc%C3%AA%20tem%20agenda%20para%20a%20data%20do%20meu%20evento." target="_blank" rel="noopener">Ver se a minha data está livre</a>
+    </div>
+  </section>
+
+  <section class="sec sec--faixa" id="contrato">
+    <div class="wrap">
+      <p class="eyebrow">Contrato</p>
+      <h2>Regras claras para os dois lados.</h2>
+      <p class="lead">Tudo o que combinamos vai por escrito. Esses são os pontos que mais tiram dúvidas.</p>
+      <div class="regras">
+        <div class="regra"><h3>Sinal de 50%</h3><p>Pago na assinatura, ele reserva a data. O saldo é pago até 1 dia antes do evento.</p></div>
+        <div class="regra"><h3>Remarcação</h3><p>Pode remarcar quantas vezes precisar, pedindo com 30 dias de antecedência, para uma nova data a pelo menos 60 dias do pedido e conforme a minha agenda.</p></div>
+        <div class="regra"><h3>Troca de música</h3><p>Sem custo até 30 dias antes do evento.</p></div>
+        <div class="regra"><h3>Imprevistos</h3><p>Força maior não gera multa para ninguém. Se eu adoecer, indico um substituto de nível equivalente ou devolvo tudo o que foi pago.</p></div>
+      </div>
+      <div class="embreve">
+        <span class="tag">Novo</span>
+        <p>Preencha os seus dados e gere o contrato em PDF, pronto para ler e assinar. Nada fica guardado no site: tudo acontece no seu aparelho.</p>
+        <a class="btn btn-ouro btn-small" href="contrato.html">Montar o meu contrato</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Galeria: só aparece quando a lista FOTOS (no final do arquivo) tiver fotos -->
+  <section class="sec sec--faixa" id="galeria" hidden>
+    <div class="wrap">
+      <p class="eyebrow">Galeria</p>
+      <h2>Momentos ao piano.</h2>
+      <div class="galeria" id="galeria-lista"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="perguntas">
+    <div class="wrap">
+      <p class="eyebrow">Perguntas frequentes</p>
+      <h2>O que todo casal pergunta.</h2>
+      <div class="faq">
+        <details><summary>Quanto tempo dura a apresentação?</summary><p>Depende do evento. Combinamos o roteiro e a duração antes de fechar, e o tempo extra, se precisar, é cobrado por hora.</p></details>
+        <details><summary>Preciso de DJ ou de equipamento de som?</summary><p>No Pacote A, a sonorização (mesa, microfone, suporte e caixas) fica por conta de quem contrata, geralmente com o DJ, o espaço ou a igreja. No Pacote B, eu levo tudo.</p></details>
+        <details><summary>E se o equipamento de vocês falhar?</summary><p>Aviso com antecedência é o melhor caminho. Se vocês não conseguirem o equipamento, eu posso levar o meu, passando para o Pacote B, sujeito à minha disponibilidade.</p></details>
+        <details><summary>Quantos ensaios eu tenho?</summary><p>Quando alguém do evento vai cantar junto, o ensaio com essa pessoa está incluso. Combinamos datas e horários juntos.</p></details>
+        <details><summary>Posso mudar uma música depois de fechar?</summary><p>Pode, sem custo, até 30 dias antes do evento. Depois disso, depende do tempo que eu ainda tiver para preparar.</p></details>
+        <details><summary>E se eu precisar cancelar?</summary><p>O sinal de 50% fica comigo, porque ele reserva a data e cobre o preparo. Nada além dele é cobrado, e o que tiver sido pago a mais é devolvido.</p></details>
+        <details><summary>Quais são as formas de pagamento?</summary><p>Dinheiro, Pix ou cartão de débito e crédito por aproximação. As taxas da maquininha ficam por conta de quem contrata.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <img class="logo" src="imagens/logo-ouro.png" alt="Glauco Berbert">
+      <h2>Vamos montar a <span class="ouro">trilha sonora</span> do seu evento?</h2>
+      <p>Me chama no WhatsApp com o tipo de evento, a data e o local. Eu confirmo a agenda e a gente começa pelas músicas.</p>
+      <a class="btn btn-ouro" href="https://wa.me/5532984110428?text=Ol%C3%A1%2C%20Glauco!%20Vi%20o%20seu%20site%20e%20quero%20saber%20sobre%20a%20m%C3%BAsica%20para%20o%20meu%20evento." target="_blank" rel="noopener">Chamar no WhatsApp</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><b>Glauco Berbert</b><br>Tecladista e vocalista · Muriaé/MG</div>
+    <div class="contatos">
+      <a href="https://www.instagram.com/glauco_roberto_berbert/" target="_blank" rel="noopener">@glauco_roberto_berbert</a>
+      <span class="fone">
+        <span>WhatsApp</span>
+        <code id="fone">(32) 98411-0428</code>
+        <button class="copiar" id="copiar" type="button">Copiar</button>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ---------- GALERIA DE FOTOS ----------
+  // Coloque as fotos na pasta "imagens" e escreva os nomes aqui, um por linha, neste formato:
+  //   { src: 'imagens/galeria-1.jpg', alt: 'Descrição curta da foto' },
+  // Enquanto a lista estiver vazia, a seção "Galeria" fica escondida.
+  const FOTOS = [
+    // { src: 'imagens/galeria-1.jpg', alt: 'Glauco ao piano em uma cerimônia' },
+  ];
+
+  (function () {
+    var secao = document.getElementById('galeria');
+    var lista = document.getElementById('galeria-lista');
+    if (FOTOS.length) {
+      FOTOS.forEach(function (f) {
+        var fig = document.createElement('figure');
+        var img = document.createElement('img');
+        img.src = f.src; img.alt = f.alt || ''; img.loading = 'lazy';
+        fig.appendChild(img); lista.appendChild(fig);
+      });
+      secao.hidden = false;
+    }
+  })();
+
+  // ---------- BOTÃO "COPIAR" ----------
+  // Copia o número do WhatsApp. Se o navegador não deixar, seleciona o número para copiar na mão.
+  (function () {
+    var botao = document.getElementById('copiar');
+    var fone = document.getElementById('fone');
+    botao.addEventListener('click', function () {
+      function selecionar() {
+        var r = document.createRange(); r.selectNodeContents(fone);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        botao.textContent = 'Selecionado';
+      }
+      try {
+        navigator.clipboard.writeText(fone.textContent.trim()).then(function () { botao.textContent = 'Copiado'; }, selecionar);
+      } catch (e) { selecionar(); }
+      setTimeout(function () { botao.textContent = 'Copiar'; }, 2000);
+    });
+  })();
+</script>
