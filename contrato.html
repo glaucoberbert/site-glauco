@@ -29,11 +29,17 @@
   .ck { display:flex; gap:10px; align-items:flex-start; color:var(--ink); } .ck input { margin-top:5px; accent-color:var(--gold); }
   .ck small { display:block; color:var(--muted); font-size:.82rem; }
   .duo { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .linha { display:grid; grid-template-columns:1fr 1.4fr 1fr auto; gap:6px; margin-top:8px; }
-  .linha input { margin:0; padding:8px; font-size:.85rem; }
+  .linha { display:grid; grid-template-columns:1fr; gap:8px; margin-top:10px; padding:10px; border:1px solid var(--line); border-radius:8px; }
+  .linha input { margin:0; }
+  .cardc { margin-top:12px; padding:12px; border:1px solid var(--line); border-radius:10px; background:var(--bg); }
+  .duo2 { display:grid; gap:10px; }
+  body:not(.glauco) .so-glauco, body.glauco .so-cliente { display:none !important; }
+  .banner { padding:10px 12px; border:1px solid var(--gold); border-radius:8px; margin-bottom:12px; font-size:.92rem; }
+  a[aria-disabled=true] { opacity:.45; pointer-events:none; }
+  #papel td { word-break:break-word; } #papel td a { color:#1a4fa0; }
   .resumo { margin-top:12px; padding:10px 12px; border:1px dashed var(--gold); border-radius:8px; font-size:.92rem; }
   button { cursor:pointer; border:1.5px solid var(--gold); background:transparent; color:var(--gold-hi); border-radius:999px; padding:8px 16px; font-weight:700; font-size:.82rem; }
-  button.ouro { background:var(--grad); color:#17110A; border-color:transparent; padding:12px 22px; font-size:.9rem; }
+  .ouro { background:var(--grad); color:#17110A; border:0; border-radius:999px; padding:12px 22px; font:700 .9rem Montserrat,Arial,sans-serif; cursor:pointer; text-decoration:none; display:inline-block; text-align:center; }
   .barra { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; justify-content:space-between; margin-bottom:12px; }
   .barra p { margin:0; color:var(--muted); font-size:.88rem; flex:1 1 260px; }
   /* O "papel" do contrato: fundo branco, como a folha impressa */
@@ -62,7 +68,7 @@
   }
   @page { size:A4; margin:18mm 16mm; }
   @media print {
-    body { background:#fff; } .topo, form, .barra { display:none !important; }
+    body { background:#fff; } .topo, form, .barra, .banner, #falta { display:none !important; }
     .app { display:block; padding:0; max-width:none; } #papel { padding:0; border-radius:0; }
     #papel .vazio { background:none; }
   }
@@ -75,9 +81,10 @@
 </header>
 
 <main class="app">
-  <form id="f">
+  <form id="f" autocomplete="off">
     <h1>Monte o seu contrato</h1>
-    <p class="sub">Preencha o que já sabe. O que ficar em branco vira linha para completar à mão. Seus dados não saem do seu aparelho.</p>
+    <p class="sub so-cliente">Preencha o que já sabe. O Glauco recebe os dados, revisa tudo e devolve o contrato para vocês assinarem.</p>
+    <p class="sub so-glauco">Modo Glauco: aqui você vê todas as opções, ajusta valores e cláusulas e gera o PDF final.</p>
 
     <fieldset><legend>O evento</legend>
       <label>Tipo de evento
@@ -88,57 +95,56 @@
         </select></label>
       <label id="l-nomeh" hidden><span id="t-nomeh">Nome</span><input name="nomeh" type="text"></label>
       <label class="ck"><input type="checkbox" name="menor"><span>O(a) homenageado(a) é menor de idade<small>O responsável assina como contratante.</small></span></label>
-      <label id="l-dur" hidden>Duração prevista (ex.: 2 horas)<input name="duracao" type="text"></label>
+      <label id="l-dur" hidden>Duração prevista (horas e minutos)<input name="duracao" type="time"></label>
       <label id="l-quem">Quem vai cantar junto com o Glauco (opcional)<input name="quem" type="text" placeholder="ex.: a noiva"></label>
     </fieldset>
 
     <fieldset><legend>Quem contrata</legend>
-      <label>Nome completo<input name="c1n" type="text"></label>
-      <div class="duo"><label>CPF<input name="c1c" type="text" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" data-cpf="1"></label></div>
-      <small class="aviso" id="av-c1c" hidden>Esse CPF parece ter algum número errado. Confira.</small>
-      <label>Endereço completo<input name="c1e" type="text"></label>
-      <label class="ck"><input type="checkbox" name="c2on" checked><span>Tem um segundo contratante (ex.: o outro noivo)</span></label>
-      <div id="seg">
-        <label>Nome completo do 2º contratante<input name="c2n" type="text"></label>
-        <label>CPF<input name="c2c" type="text" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" data-cpf="1"></label>
-        <small class="aviso" id="av-c2c" hidden>Esse CPF parece ter algum número errado. Confira.</small>
-        <label>Endereço completo<input name="c2e" type="text"></label>
-      </div>
+      <p class="sub" style="margin:0;font-size:.85rem">Quem vai assinar o contrato. Use “Adicionar contratante” para incluir mais pessoas.</p>
+      <div id="ctts"></div>
+      <p style="margin:12px 0 0"><button type="button" id="mais-c">Adicionar contratante</button></p>
     </fieldset>
 
     <fieldset><legend>Data e local</legend>
       <div class="duo"><label>Data<input name="data" type="date"></label><label>Horário de início<input name="hora" type="time"></label></div>
-      <label>Local (nome e endereço)<input name="local" type="text"></label>
+      <label>Nome do local (ex.: Salão Primavera, Igreja Batista)<input name="lnome" type="text"></label>
+      <div id="loc-end"></div>
     </fieldset>
 
-    <fieldset><legend>Pacote e valores</legend>
+    <fieldset><legend>Pacote</legend>
       <label>Pacote
         <select name="pacote"><option value="A">A · sem sonorização · R$ 850,00</option><option value="B">B · com sonorização · R$ 1.200,00</option></select></label>
-      <label>Valor combinado (só se for diferente da tabela)<input name="valor" type="number" min="0" step="0.01" inputmode="decimal" placeholder="ex.: 600"></label>
-      <label class="ck"><input type="checkbox" name="taxa" checked><span>Cobrar taxa de deslocamento de R$ 60,00<small>Desmarque para isentar (cortesia).</small></span></label>
-      <label class="ck"><input type="checkbox" name="cortesia"><span>Incluir a cláusula de cortesia<small>Para quem tem desconto por ser conhecido. Preencha o valor combinado acima. Desmarcada, a cláusula não aparece e as seguintes se renumeram sozinhas.</small></span></label>
+      <div class="so-glauco">
+        <label>Valor combinado (só se for diferente da tabela)<input name="valor" type="number" min="0" step="0.01" inputmode="decimal" placeholder="ex.: 600"></label>
+        <label class="ck"><input type="checkbox" name="taxa" checked><span>Cobrar taxa de deslocamento de R$ 60,00<small>Desmarque para isentar.</small></span></label>
+        <label class="ck"><input type="checkbox" name="cortesia"><span>Incluir a cláusula de cortesia<small>Para quem tem desconto por ser conhecido. Desmarcada, a cláusula some e as seguintes se renumeram.</small></span></label>
+      </div>
       <div class="resumo" id="resumo"></div>
     </fieldset>
 
-    <fieldset><legend>Cláusulas opcionais</legend>
-      <p class="sub" style="margin:0 0 4px;font-size:.85rem">O que ficar desmarcado sai do contrato, e os números das cláusulas se ajustam.</p>
+    <fieldset class="so-glauco"><legend>Cláusulas opcionais</legend>
+      <p class="sub" style="margin:0 0 4px;font-size:.85rem">O que ficar desmarcado sai do contrato, e os números se ajustam.</p>
       <label class="ck"><input type="checkbox" name="ensaios" checked><span>Incluir ensaios (2 ensaios de 1h30)</span></label>
       <label class="ck"><input type="checkbox" name="midia" checked><span>Glauco pode levar 1 pessoa para gravar a apresentação dele</span></label>
     </fieldset>
 
     <fieldset><legend>Roteiro musical (Anexo I)</legend>
-      <p class="sub" style="margin:0 0 4px;font-size:.85rem">Momento, música e observação. Sem música ainda? Deixe em branco: aparece "A definir".</p>
+      <p class="sub" style="margin:0 0 4px;font-size:.85rem">Momento, música e, se quiser, o link da versão que você prefere. Sem música ainda? Deixe em branco: aparece “A definir”.</p>
       <div id="rot"></div>
-      <p style="margin:10px 0 0"><button type="button" id="mais">Adicionar momento</button></p>
+      <p style="margin:10px 0 0"><button type="button" id="mais">Adicionar música</button></p>
     </fieldset>
   </form>
 
   <section>
+    <div class="banner" id="banner" hidden></div>
     <div class="barra">
       <p id="aviso-vazios"></p>
-      <button type="button" class="ouro" id="imprimir">Gerar PDF</button>
+      <a class="ouro so-cliente" id="enviar" role="button" aria-disabled="true">Enviar para o Glauco</a>
+      <button type="button" class="ouro so-glauco" id="imprimir">Gerar PDF</button>
     </div>
-    <p class="sub" style="font-size:.85rem">Na janela que abrir, escolha “Salvar como PDF” como destino. Funciona no site publicado, não na prévia do Claude.</p>
+    <p class="aviso" id="falta"></p>
+    <p class="sub so-cliente" style="font-size:.85rem">Ao enviar, você autoriza o uso desses dados só para preparar o seu contrato. O texto abaixo é uma prévia: o Glauco revisa antes de mandar a versão final.</p>
+    <p class="sub so-glauco" style="font-size:.85rem">Na janela que abrir, escolha “Salvar como PDF” como destino.</p>
     <article id="papel" aria-live="polite"></article>
   </section>
 </main>
@@ -167,6 +173,12 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const brl = n => n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtData = s => (s ? s.split('-').reverse().join('/') : '');
+// Padroniza o que a pessoa digita: CEP, hora de início ("14h30") e duração ("2h", "1h30", "45min")
+const so = s => String(s).replace(/\D/g, '');
+const maskCep = v => so(v).slice(0, 8).replace(/(\d{5})(\d)/, '$1-$2');
+const hm = s => s.split(':').map(Number);
+const fHora = s => { if (!s) return ''; const [h, m] = hm(s); return m ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`; };
+const fDur = s => { if (!s) return ''; const [h, m] = hm(s); if (!h && !m) return ''; if (!h) return `${m}min`; return m ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`; };
 
 // Valor por extenso (até 999.999 reais)
 const U = ['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
@@ -219,15 +231,23 @@ function contrato(d) {
   const b = (x, n = 12) => `<b>${p(x, n)}</b>`;                 // o mesmo, em negrito
   const sub = (s, v) => esc(s).replace(/\[[^\]]*\]/g, v ? esc(v) : vazio(10)); // troca [CAMPO] pelo que foi digitado
   const h = t => `<h3>${t}</h3>`, q = t => `<p>${t}</p>`;
-  const ct = (n, c, e) => `${p(n, 22)}, CPF nº ${p(c)}, residente e domiciliado(a) em ${p(e, 22)}`;
-  const partes = ct(d.c1n, d.c1c, d.c1e) + (d.c2on ? `; e ${ct(d.c2n, d.c2c, d.c2e)}` : '');
+  // Endereço padronizado: Rua, nº 10, Complemento, Bairro, Cidade/UF, CEP 00000-000. Faltou algo? vira linha para completar.
+  const temEnd = o => o.lg || o.nu || o.ba || o.ci;
+  const fEnd = o => [o.lg ? esc(o.lg) : vazio(14), 'nº ' + (o.nu ? esc(o.nu) : vazio(4)), o.co ? esc(o.co) : '', o.ba ? esc(o.ba) : vazio(10),
+    (o.ci ? esc(o.ci) : vazio(8)) + '/' + (o.uf ? esc(o.uf) : vazio(2)), o.cep ? 'CEP ' + esc(o.cep) : ''].filter(Boolean).join(', ');
+  const ct = c => `${p(c.n, 22)}, CPF nº ${p(c.c)}, residente e domiciliado(a) em ${temEnd(c) ? fEnd(c) : vazio(22)}`;
+  const lista = ctts.map(ct);   // quantos contratantes houver: "A; B; e C"
+  const partes = lista.length > 1 ? lista.slice(0, -1).join('; ') + '; e ' + lista[lista.length - 1] : lista[0];
+  const temLocal = d.lnome || temEnd(loc);
+  const localTxt = [d.lnome ? esc(d.lnome) : '', temEnd(loc) ? fEnd(loc) : ''].filter(Boolean).join(', ');
   const quem = d.quem ? esc(d.quem) : sub(T.quem, '');
   const A = d.pacote === 'A';
 
   // Roteiro: linhas vazias são ignoradas; sem nenhuma, aparece "A definir"
-  const linhas = rot.filter(r => r.m || r.s || r.o);
-  const roteiro = (linhas.length ? linhas : [{ m: '', s: '', o: '' }]).map((r, i) =>
-    `<tr><td>${i + 1}</td><td>${r.m ? esc(r.m) : 'A definir'}</td><td>${r.s ? esc(r.s) : 'A definir'}</td><td>${esc(r.o)}</td></tr>`).join('');
+  const linhas = rot.filter(r => r.m || r.s || r.l || r.o);
+  const versao = l => !l ? '' : /^https?:\/\/\S+$/i.test(l) ? `<br><small>Versão: <a href="${esc(l)}">${esc(l)}</a></small>` : `<br><small>Versão: ${esc(l)}</small>`;
+  const roteiro = (linhas.length ? linhas : [{ m: '', s: '', l: '', o: '' }]).map((r, i) =>
+    `<tr><td>${i + 1}</td><td>${r.m ? esc(r.m) : 'A definir'}</td><td>${r.s ? esc(r.s) : 'A definir'}${versao(r.l)}</td><td>${esc(r.o)}</td></tr>`).join('');
 
   // ---- Como a numeração automática funciona ----
   // I(texto, id)  = item numerado (ex.: 7.3). O "id" serve para outros itens apontarem para ele.
@@ -245,7 +265,7 @@ function contrato(d) {
     ] },
     { id: 'objeto', t: 'DO OBJETO', it: [
       I(`O presente contrato tem por objeto a prestação, pelo CONTRATADO, de serviços musicais (piano e voz) ${sub(T.objeto, d.nomeh)}, a realizar-se em ${b(fmtData(d.data), 10)}, conforme o roteiro musical constante do <b>Anexo I</b>, incluindo o preparo do repertório${d.ensaios ? ' e a realização de ensaios prévios' : ''}.`),
-      I(`A prestação ${sub(T.escopo, d.duracao)}${d.tipo === 'casamento' ? '' : ', não abrangendo outros momentos da programação'}.`),
+      I(`A prestação ${sub(T.escopo, fDur(d.duracao))}${d.tipo === 'casamento' ? '' : ', não abrangendo outros momentos da programação'}.`),
     ] },
     { id: 'repertorio', t: 'DO REPERTÓRIO', it: [
       I('O repertório segue o Anexo I, respeitadas as versões reduzidas nele indicadas (por exemplo, somente a primeira parte, música inteira ou somente o refrão).'),
@@ -260,7 +280,7 @@ function contrato(d) {
       I(`Estão incluídos até <b>2 (dois) ensaios</b> com ${quem}, com duração aproximada de <b>1h30</b> cada, em data e horário combinados com antecedência mínima de <b>7 dias</b>. O local e a infraestrutura dos ensaios ficam por conta dos CONTRATANTES.`),
     ] }),
     { id: 'data', t: 'DA DATA, HORÁRIO E LOCAL', it: [
-      I(`Data: ${p(fmtData(d.data), 10)}. Horário previsto de início: ${b(d.hora, 6)}. Local: ${b(d.local, 24)}${d.local ? '.' : ', a ser informado pelos CONTRATANTES até <b>60 dias</b> antes do evento.'}`, 'horario'),
+      I(`Data: ${p(fmtData(d.data), 10)}. Horário previsto de início: ${b(fHora(d.hora), 6)}. Local: ${temLocal ? `<b>${localTxt}</b>.` : `${b('', 24)}, a ser informado pelos CONTRATANTES até <b>60 dias</b> antes do evento.`}`, 'horario'),
       I('Qualquer mudança de data, horário ou local depende de aceite do CONTRATADO, conforme sua disponibilidade.', 'muda'),
     ] },
     { id: 'execucao', t: 'DA EXECUÇÃO NO DIA DO EVENTO', it: [
@@ -337,8 +357,7 @@ function contrato(d) {
     q('Por estarem justas e contratadas, as partes firmam este instrumento em 2 (duas) vias de igual teor, na presença de 2 (duas) testemunhas.'),
     `<p class="c">Muriaé/MG, ____ de ________________ de ______.</p>`,
     assina('CONTRATADO: Glauco Roberto Berbert Souza Costa'),
-    assina(`CONTRATANTE: ${p(d.c1n, 22)}`),
-    d.c2on ? assina(`CONTRATANTE: ${p(d.c2n, 22)}`) : '',
+    ...ctts.map(c => assina(`CONTRATANTE: ${p(c.n, 22)}`)),
     assina('Testemunha 1: NOME – CPF'),
     assina('Testemunha 2: NOME – CPF'),
     `<div class="anexo"><h3 style="text-align:center">ANEXO I – ${T.anexo}</h3>`,
@@ -347,60 +366,178 @@ function contrato(d) {
 }
 
 /* ============ 4) FORMULÁRIO ============ */
-let rot = [{ m: '', s: '', o: '' }];     // linhas do roteiro musical
+// GLAUCO = página aberta com ?glauco no endereço. O cliente não vê valor, taxa, cortesia nem cláusulas opcionais.
+// (Isso organiza o uso, não é uma tranca: o site é estático. O contrato final sempre passa por você.)
+const GLAUCO = location.search.includes('glauco');
+document.body.classList.toggle('glauco', GLAUCO);
+const ZAP = '5532984110428';
 
-// Desenha as linhas do roteiro (só quando adiciona ou remove, para não perder o cursor)
+const novoEnd = () => ({ cep: '', lg: '', nu: '', co: '', ba: '', ci: '', uf: '' });
+const novoCtt = () => ({ n: '', c: '', ...novoEnd() });
+let ctts = [novoCtt(), novoCtt()];            // contratantes (quantos precisar)
+let loc = novoEnd();                          // endereço do local do evento
+let rot = [{ m: '', s: '', l: '', o: '' }];   // roteiro: momento, música, link, observação
+const form = $('#f');
+
+// Cria um rótulo + campo de texto que grava no objeto certo
+function campo(rotulo, valor, aoDigitar, extra = {}) {
+  const lb = document.createElement('label'); lb.textContent = rotulo;
+  const inp = document.createElement('input'); inp.type = 'text'; Object.assign(inp, extra); inp.value = valor || '';
+  inp.addEventListener('input', () => aoDigitar(inp.value)); lb.appendChild(inp);
+  return { lb, inp };
+}
+const par = (a, b, cols = '1fr 1fr') => { const d = document.createElement('div'); d.className = 'duo2'; d.style.gridTemplateColumns = cols; d.append(a, b); return d; };
+
+// Bloco de endereço (CEP, rua, número, complemento, bairro, cidade, UF). Serve para contratantes e para o local.
+function blocoEndereco(box, o) {
+  const campos = {}; let ultimo = '';
+  const mk = (k, rotulo, extra) => { const c = campo(rotulo, o[k], v => { o[k] = v; atualizar(); }, extra); campos[k] = c.inp; return c.lb; };
+  const st = document.createElement('small'); st.className = 'aviso'; st.hidden = true;
+
+  // Busca o CEP no ViaCEP e preenche rua, bairro, cidade e UF. Se der erro, a pessoa preenche na mão.
+  async function buscar() {
+    const n = so(o.cep); if (n.length !== 8 || n === ultimo) return; ultimo = n;
+    st.hidden = false; st.style.color = 'var(--muted)'; st.textContent = 'Buscando o CEP...';
+    try {
+      const j = await (await fetch(`https://viacep.com.br/ws/${n}/json/`)).json();
+      if (j.erro) throw new Error('cep');
+      [['lg', j.logradouro], ['ba', j.bairro], ['ci', j.localidade], ['uf', j.uf]].forEach(([k, v]) => { if (v) { o[k] = v; campos[k].value = v; } });
+      st.hidden = true; atualizar(); campos.nu.focus();
+    } catch (e) { ultimo = ''; st.style.color = ''; st.textContent = 'Não achei esse CEP. Preencha o endereço na mão.'; }
+  }
+
+  const cepLb = mk('cep', 'CEP (preenche o resto sozinho)', { inputMode: 'numeric', maxLength: 9, placeholder: '00000-000' });
+  campos.cep.addEventListener('input', () => { campos.cep.value = o.cep = maskCep(campos.cep.value); atualizar(); buscar(); });
+  campos.cep.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ultimo = ''; buscar(); } });
+  const lg = mk('lg', 'Logradouro (rua, avenida...)');
+  const nu = mk('nu', 'Número'), co = mk('co', 'Complemento');
+  const ba = mk('ba', 'Bairro');
+  const ci = mk('ci', 'Cidade'), uf = mk('uf', 'UF', { maxLength: 2 });
+  campos.uf.addEventListener('input', () => { campos.uf.value = o.uf = campos.uf.value.toUpperCase().replace(/[^A-Z]/g, ''); atualizar(); });
+  box.append(cepLb, st, lg, par(nu, co), ba, par(ci, uf, '2fr 1fr'));
+}
+
+// Desenha os cartões dos contratantes (só quando adiciona ou remove, para não perder o cursor)
+function desenharCtts() {
+  const box = $('#ctts'); box.innerHTML = '';
+  ctts.forEach((c, i) => {
+    const card = document.createElement('div'); card.className = 'cardc';
+    const t = document.createElement('b'); t.textContent = 'Contratante ' + (i + 1); card.appendChild(t);
+    card.appendChild(campo('Nome completo', c.n, v => { c.n = v; atualizar(); }).lb);
+    const cp = campo('CPF', c.c, () => {}, { inputMode: 'numeric', maxLength: 14, placeholder: '000.000.000-00' });
+    const av = document.createElement('small'); av.className = 'aviso'; av.hidden = true; av.textContent = 'Esse CPF parece ter algum número errado. Confira.';
+    cp.inp.addEventListener('input', () => {
+      cp.inp.value = c.c = maskCpf(cp.inp.value);
+      const ruim = c.c.length === 14 && !cpfOk(c.c); cp.inp.classList.toggle('erro', ruim); av.hidden = !ruim; atualizar();
+    });
+    card.append(cp.lb, av);
+    blocoEndereco(card, c);
+    if (i > 0) {
+      const x = document.createElement('button'); x.type = 'button'; x.textContent = 'Remover este contratante'; x.style.marginTop = '12px';
+      x.onclick = () => { ctts.splice(i, 1); desenharCtts(); atualizar(); }; card.appendChild(x);
+    }
+    box.appendChild(card);
+  });
+}
+function desenharLocal() { $('#loc-end').innerHTML = ''; blocoEndereco($('#loc-end'), loc); }
+
+// Desenha as linhas do roteiro
 function desenharRoteiro() {
-  $('#rot').innerHTML = '';
+  const box = $('#rot'); box.innerHTML = '';
   rot.forEach((r, i) => {
     const div = document.createElement('div'); div.className = 'linha';
-    [['m', 'Momento'], ['s', 'Música – artista'], ['o', 'Observação']].forEach(([k, ph]) => {
-      const inp = document.createElement('input'); inp.placeholder = ph; inp.value = r[k]; inp.setAttribute('aria-label', ph + ' ' + (i + 1));
-      inp.oninput = () => { r[k] = inp.value; atualizar(); };
-      div.appendChild(inp);
+    [['m', 'Momento (ex.: entrada da noiva)'], ['s', 'Música – artista'], ['l', 'Link da versão (YouTube, Spotify...)'], ['o', 'Observação (ex.: só até o refrão)']].forEach(([k, ph]) => {
+      const inp = document.createElement('input'); inp.placeholder = ph; inp.value = r[k] || ''; inp.setAttribute('aria-label', ph + ' · linha ' + (i + 1));
+      if (k === 'l') { inp.type = 'url'; inp.inputMode = 'url'; }
+      inp.oninput = () => { r[k] = inp.value.trim(); atualizar(); }; div.appendChild(inp);
     });
-    const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Remover linha ' + (i + 1));
-    x.onclick = () => { rot.splice(i, 1); if (!rot.length) rot.push({ m: '', s: '', o: '' }); desenharRoteiro(); atualizar(); };
-    div.appendChild(x); $('#rot').appendChild(div);
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = 'Remover esta música';
+    x.onclick = () => { rot.splice(i, 1); if (!rot.length) rot.push({ m: '', s: '', l: '', o: '' }); desenharRoteiro(); atualizar(); };
+    div.appendChild(x); box.appendChild(div);
   });
 }
 
-// Lê todos os campos do formulário e devolve um objeto d
+// Lê os campos simples do formulário (os que têm "name")
 function ler() {
   const d = {};
   document.querySelectorAll('#f [name]').forEach(el => { d[el.name] = el.type === 'checkbox' ? el.checked : el.value.trim(); });
   return d;
 }
 
-// Roda a cada mudança: mostra/esconde campos, confere CPF, atualiza valores e contrato
+// Roda a cada mudança: mostra/esconde campos, atualiza valores, contrato e o link de envio
 function atualizar() {
   const d = ler(), T = TERMOS[d.tipo], V = valores(d);
   $('#l-nomeh').hidden = !(T.rotulo || d.menor);
   $('#t-nomeh').textContent = T.rotulo || 'Nome do(a) homenageado(a)';
   $('#l-dur').hidden = d.tipo === 'casamento';
-  $('#seg').hidden = !d.c2on;
-  ['c1c', 'c2c'].forEach(n => {
-    const el = document.querySelector(`[name=${n}]`), ruim = d[n].length === 14 && !cpfOk(d[n]);
-    el.classList.toggle('erro', ruim); $('#av-' + n).hidden = !ruim;
-  });
   $('#resumo').innerHTML = `Total: <b>R$ ${brl(V.total)}</b><br>Sinal na assinatura: R$ ${brl(V.sinal)} · Saldo até 1 dia antes: R$ ${brl(V.saldo)}`;
   $('#papel').innerHTML = contrato(d);
   const n = document.querySelectorAll('#papel .vazio').length;
-  $('#aviso-vazios').textContent = n ? `${n} campo(s) em branco, marcados em amarelo. No PDF viram linhas para preencher à mão.` : 'Todos os campos preenchidos.';
+  $('#aviso-vazios').textContent = n ? `${n} campo(s) em branco, marcados em amarelo.` + (GLAUCO ? ' No PDF viram linhas para preencher à mão.' : '') : 'Todos os campos preenchidos.';
+  if (!GLAUCO) { clearTimeout(atualizar.t); atualizar.t = setTimeout(prepararEnvio, 250); }
 }
 
-const form = $('#f');
-form.addEventListener('input', e => { if (e.target.dataset.cpf) e.target.value = maskCpf(e.target.value); atualizar(); });
+/* ---------- Envio do cliente para o Glauco (sem servidor) ----------
+   Os dados viram um código dentro do link (depois do "#", que não vai para nenhum servidor).
+   O cliente manda esse link pelo WhatsApp; o Glauco abre e o formulário já vem preenchido. */
+const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const estado = () => ({ d: ler(), ctts, loc, rot });
+async function empacotar(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  if (window.CompressionStream) { // comprime quando o navegador sabe (link menor)
+    const z = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));
+    return 'g' + b64(new Uint8Array(await new Response(z).arrayBuffer()));
+  }
+  return 'p' + b64(bytes);
+}
+async function desempacotar(s) {
+  const raw = unb64(s.slice(1));
+  if (s[0] === 'g') { const z = new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip')); return JSON.parse(await new Response(z).text()); }
+  return JSON.parse(new TextDecoder().decode(raw));
+}
+function aplicar(s) {                        // coloca os dados recebidos nos campos
+  Object.entries(s.d || {}).forEach(([k, v]) => { const el = form.elements[k]; if (!el) return; if (el.type === 'checkbox') el.checked = !!v; else el.value = v; });
+  if (s.ctts && s.ctts.length) ctts = s.ctts.map(c => ({ ...novoCtt(), ...c }));
+  if (s.loc) loc = { ...novoEnd(), ...s.loc };
+  if (s.rot && s.rot.length) rot = s.rot.map(r => ({ m: '', s: '', l: '', o: '', ...r }));
+  desenharCtts(); desenharLocal(); desenharRoteiro(); atualizar();
+}
+async function prepararEnvio() {
+  const d = ler(), falta = [], a = $('#enviar');
+  if (!ctts[0].n) falta.push('nome do contratante');
+  if (!ctts[0].c) falta.push('CPF');
+  if (ctts.some(c => c.c.length === 14 && !cpfOk(c.c))) falta.push('CPF correto');
+  if (!d.data) falta.push('data do evento');
+  $('#falta').textContent = falta.length ? 'Para enviar, falta: ' + falta.join(', ') + '.' : '';
+  if (falta.length) { a.setAttribute('aria-disabled', 'true'); a.removeAttribute('href'); return; }
+  const link = location.href.split('#')[0].split('?')[0] + '?glauco#d=' + await empacotar(estado());
+  const msg = 'Olá, Glauco! Preenchi os dados do contrato do meu evento. Toque no link para revisar:\n\n' + link;
+  a.href = `https://wa.me/${ZAP}?text=` + encodeURIComponent(msg); a.target = '_blank'; a.rel = 'noopener'; a.removeAttribute('aria-disabled');
+}
+
+/* ---------- Eventos ---------- */
+form.addEventListener('input', atualizar);
 form.addEventListener('change', e => {
-  // Ao trocar o tipo: ajusta "menor de idade" e "segundo contratante" para o padrão daquele tipo
-  if (e.target.name === 'tipo') { const T = TERMOS[e.target.value]; form.menor.checked = T.menor; form.c2on.checked = T.c2; }
+  if (e.target.name === 'tipo') {            // ao trocar o tipo, ajusta "menor" e a quantidade inicial de contratantes
+    const T = TERMOS[e.target.value]; form.menor.checked = T.menor;
+    if (T.c2 && ctts.length < 2) { ctts.push(novoCtt()); desenharCtts(); }
+    if (!T.c2 && ctts.length === 2 && !ctts[1].n && !ctts[1].c) { ctts.pop(); desenharCtts(); }
+  }
   atualizar();
 });
 form.addEventListener('submit', e => e.preventDefault());
-$('#mais').onclick = () => { rot.push({ m: '', s: '', o: '' }); desenharRoteiro(); };
+$('#mais-c').onclick = () => { ctts.push(novoCtt()); desenharCtts(); atualizar(); };
+$('#mais').onclick = () => { rot.push({ m: '', s: '', l: '', o: '' }); desenharRoteiro(); };
 $('#imprimir').onclick = () => window.print();
 
-desenharRoteiro(); atualizar();
+desenharCtts(); desenharLocal(); desenharRoteiro(); atualizar();
+if (location.hash.startsWith('#d=')) {       // abriu por um link com dados
+  desempacotar(location.hash.slice(3)).then(s => {
+    aplicar(s); const b = $('#banner'); b.hidden = false;
+    b.textContent = GLAUCO ? 'Dados recebidos do cliente. Confira tudo, ajuste valor e cláusulas e gere o PDF.' : 'Dados carregados do link.';
+  }).catch(() => { const b = $('#banner'); b.hidden = false; b.textContent = 'Não consegui ler os dados desse link. Peça para o cliente enviar de novo.'; });
+}
 </script>
 </body>
 </html>
