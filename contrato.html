@@ -2,54 +2,85 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<!-- Faz o celular usar a largura real da tela (sem isso tudo fica minúsculo) -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Montar contrato · Glauco Berbert</title>
+<!-- Carrega as fontes Montserrat e DM Sans do Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap">
+<!-- ====== VISUAL (CSS) ====== -->
 <style>
   /* Mesmas cores e fontes do site (index.html) */
+  /* Cores do site guardadas em variáveis: mudou aqui, mudou em tudo */
   :root { --bg:#050505; --s1:#0F0E0B; --s2:#161410; --ink:#F3EEE3; --muted:#A9A394; --line:#2B2415; --gold:#D4AF5E; --gold-hi:#F1D88C;
           --grad:linear-gradient(135deg,#A07A2C 0%,#E9CE82 38%,#B8903A 66%,#F1D88C 100%); color-scheme:dark; }
+  /* Padding e borda entram na largura da caixa (evita estourar a tela) */
   * { box-sizing:border-box; }
+  /* Corpo da página: sem margem, fundo preto e letra clara */
   body { margin:0; background:var(--bg); color:var(--ink); font:400 16px/1.55 "DM Sans",system-ui,sans-serif; }
+  /* Títulos e botões usam a fonte Montserrat */
   h1,h2,legend,button,.barra b { font-family:Montserrat,Arial,sans-serif; }
+  /* Faixa do topo: logo à esquerda e link de voltar à direita */
   .topo { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left)); border-bottom:1px solid var(--line); }
   .topo img { height:44px; display:block; } .topo a { color:var(--gold-hi); text-decoration:none; font-weight:500; }
+  /* Layout em 2 colunas: formulário (até 440px) e prévia do contrato */
   .app { display:grid; grid-template-columns:minmax(0,440px) minmax(0,1fr); gap:28px; max-width:1280px; margin:0 auto; padding:28px max(16px,env(safe-area-inset-left)) 60px; align-items:start; }
+  /* Em tela menor que 980px vira uma coluna só (uma parte embaixo da outra) */
   @media (max-width:980px) { .app { grid-template-columns:1fr; } }
   h1 { font-size:1.6rem; font-weight:800; text-transform:uppercase; margin:0 0 6px; }
   .sub { color:var(--muted); margin:0 0 18px; }
+  /* Cada grupo do formulário (O evento, Quem contrata...) vira um cartão */
   fieldset { border:1px solid var(--line); border-radius:12px; background:var(--s2); margin:0 0 16px; padding:14px 16px 16px; }
   legend { padding:0 8px; font-weight:700; font-size:.9rem; color:var(--gold); }
+  /* Rótulo de cada campo: cinza, acima do campo */
   label { display:block; font-size:.88rem; color:var(--muted); margin-top:10px; }
+  /* Estilo dos campos de texto e das listas (menos as caixinhas de marcar) */
   input:not([type=checkbox]), select { width:100%; margin-top:4px; padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:inherit; }
+  /* Contorno dourado no campo selecionado (ajuda quem usa o teclado) */
   input:focus, select:focus, button:focus-visible { outline:2px solid var(--gold-hi); outline-offset:2px; }
+  /* Campo com problema (ex.: CPF errado) ganha borda vermelha */
   input.erro { border-color:#E0705A; } .aviso { color:#E0705A; font-size:.82rem; }
+  /* Caixinha de marcar com o texto ao lado */
   .ck { display:flex; gap:10px; align-items:flex-start; color:var(--ink); } .ck input { margin-top:5px; accent-color:var(--gold); }
   .ck small { display:block; color:var(--muted); font-size:.82rem; }
+  /* Dois campos lado a lado */
   .duo { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  /* Cartão de cada música do roteiro */
   .linha { display:grid; grid-template-columns:1fr; gap:8px; margin-top:10px; padding:10px; border:1px solid var(--line); border-radius:8px; }
   .linha input { margin:0; }
+  /* Cartão de cada contratante */
   .cardc { margin-top:12px; padding:12px; border:1px solid var(--line); border-radius:10px; background:var(--bg); }
+  /* Par de campos criado pelo JavaScript (número/complemento, cidade/UF) */
   .duo2 { display:grid; gap:10px; }
+  /* Quem vê o quê: o cliente não vê o que tem a classe so-glauco; o Glauco não vê so-cliente */
   body:not(.glauco) .so-glauco, body.glauco .so-cliente { display:none !important; }
+  /* Faixa de aviso acima da prévia (dados recebidos, erros) */
   .banner { padding:10px 12px; border:1px solid var(--gold); border-radius:8px; margin-bottom:12px; font-size:.92rem; }
+  /* Botão de envio fica apagado enquanto falta preencher algo */
   a[aria-disabled=true] { opacity:.45; pointer-events:none; }
+  /* Links longos quebram de linha dentro da tabela do roteiro */
   #papel td { word-break:break-word; } #papel td a { color:#1a4fa0; }
+  /* Caixa tracejada com total, sinal e saldo */
   .resumo { margin-top:12px; padding:10px 12px; border:1px dashed var(--gold); border-radius:8px; font-size:.92rem; }
+  /* Botões comuns: contorno dourado, fundo transparente */
   button { cursor:pointer; border:1.5px solid var(--gold); background:transparent; color:var(--gold-hi); border-radius:999px; padding:8px 16px; font-weight:700; font-size:.82rem; }
+  /* Botão principal dourado (vale para link <a> e para <button>) */
   .ouro { background:var(--grad); color:#17110A; border:0; border-radius:999px; padding:12px 22px; font:700 .9rem Montserrat,Arial,sans-serif; cursor:pointer; text-decoration:none; display:inline-block; text-align:center; }
+  /* Barra acima da prévia: aviso à esquerda, botão à direita */
   .barra { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; justify-content:space-between; margin-bottom:12px; }
   .barra p { margin:0; color:var(--muted); font-size:.88rem; flex:1 1 260px; }
   /* O "papel" do contrato: fundo branco, como a folha impressa */
   #papel { background:#fff; color:#111; padding:34px 38px; border-radius:6px; font:11pt/1.45 Arial,Helvetica,sans-serif; text-align:justify; }
+  /* Texto dentro do contrato: título, subtítulo, cláusulas e parágrafos */
   #papel h2 { text-align:center; font:700 14pt Arial; margin:0 0 4px; text-transform:uppercase; }
   #papel .tipo { text-align:center; font-weight:700; margin:0 0 12px; }
   #papel h3 { font:700 11pt Arial; margin:18px 0 6px; break-after:avoid; }
   #papel p { margin:0 0 6px; } #papel .c { text-align:center; }
   #papel .vazio { background:#FFF2A8; } /* campo em branco: amarelo na tela, linha na impressão */
+  /* Linha de assinatura (não deixa quebrar entre duas páginas) */
   #papel .ass { margin-top:30px; break-inside:avoid; } #papel .ass i { display:block; border-top:1px solid #111; width:330px; max-width:100%; margin-bottom:4px; }
+  /* Tabela do roteiro musical (Anexo I) */
   #papel table { width:100%; border-collapse:collapse; margin-top:8px; } #papel td, #papel th { border:1px solid #888; padding:5px 7px; text-align:left; font-size:10pt; vertical-align:top; }
   #papel th { background:#D9E2F3; } #papel .anexo { break-before:page; }
   /* Celular: campos e botões grandes, uma coluna só */
@@ -66,7 +97,9 @@
     .resumo { font-size:1.02rem; } .sub, .barra p { font-size:1rem !important; }
     #papel { padding:20px 16px; font-size:12pt; overflow-x:auto; } #papel td, #papel th { font-size:11pt; }
   }
+  /* Impressão: folha A4 com margens */
   @page { size:A4; margin:18mm 16mm; }
+  /* Ao imprimir ou salvar em PDF: esconde formulário e botões e deixa só o contrato */
   @media print {
     body { background:#fff; } .topo, form, .barra, .banner, #falta { display:none !important; }
     .app { display:block; padding:0; max-width:none; } #papel { padding:0; border-radius:0; }
@@ -75,17 +108,22 @@
 </style>
 </head>
 <body>
+<!-- Topo: logo e link para voltar ao site -->
 <header class="topo">
   <a href="index.html"><img src="imagens/logo-ouro.png" alt="Glauco Berbert"></a>
   <a href="index.html">Voltar ao site</a>
 </header>
 
+<!-- Conteúdo: formulário de um lado e prévia do contrato do outro -->
 <main class="app">
+  <!-- Formulário. Todo campo com name="..." é lido pelo JavaScript (função ler). -->
+  <!-- As classes so-cliente e so-glauco mostram ou escondem partes conforme quem abriu a página. -->
   <form id="f" autocomplete="off">
     <h1>Monte o seu contrato</h1>
     <p class="sub so-cliente">Preencha o que já sabe. O Glauco recebe os dados, revisa tudo e devolve o contrato para vocês assinarem.</p>
     <p class="sub so-glauco">Modo Glauco: aqui você vê todas as opções, ajusta valores e cláusulas e gera o PDF final.</p>
 
+    <!-- Grupo 1: tipo de evento e dados do homenageado -->
     <fieldset><legend>O evento</legend>
       <label>Tipo de evento
         <select name="tipo">
@@ -93,24 +131,28 @@
           <option value="formatura">Formatura</option><option value="aniversario">Aniversário</option>
           <option value="cha_revelacao">Chá revelação</option><option value="outro">Outro evento</option>
         </select></label>
+      <!-- Campos com hidden ficam escondidos; o JavaScript mostra quando o tipo de evento pede -->
       <label id="l-nomeh" hidden><span id="t-nomeh">Nome</span><input name="nomeh" type="text"></label>
       <label class="ck"><input type="checkbox" name="menor"><span>O(a) homenageado(a) é menor de idade<small>O responsável assina como contratante.</small></span></label>
       <label id="l-dur" hidden>Duração prevista (horas e minutos)<input name="duracao" type="time"></label>
       <label id="l-quem">Quem vai cantar junto com o Glauco (opcional)<input name="quem" type="text" placeholder="ex.: a noiva"></label>
     </fieldset>
 
+    <!-- Grupo 2: contratantes. Os cartões são criados pelo JavaScript dentro de #ctts -->
     <fieldset><legend>Quem contrata</legend>
       <p class="sub" style="margin:0;font-size:.85rem">Quem vai assinar o contrato. Use “Adicionar contratante” para incluir mais pessoas.</p>
       <div id="ctts"></div>
       <p style="margin:12px 0 0"><button type="button" id="mais-c">Adicionar contratante</button></p>
     </fieldset>
 
+    <!-- Grupo 3: data, hora e local (o endereço do local é criado pelo JavaScript em #loc-end) -->
     <fieldset><legend>Data e local</legend>
       <div class="duo"><label>Data<input name="data" type="date"></label><label>Horário de início<input name="hora" type="time"></label></div>
       <label>Nome do local (ex.: Salão Primavera, Igreja Batista)<input name="lnome" type="text"></label>
       <div id="loc-end"></div>
     </fieldset>
 
+    <!-- Grupo 4: pacote A ou B. Valor combinado, taxa e cortesia só aparecem para o Glauco -->
     <fieldset><legend>Pacote</legend>
       <label>Pacote
         <select name="pacote"><option value="A">A · sem sonorização · R$ 850,00</option><option value="B">B · com sonorização · R$ 1.200,00</option></select></label>
@@ -122,12 +164,14 @@
       <div class="resumo" id="resumo"></div>
     </fieldset>
 
+    <!-- Grupo 5 (só Glauco): cláusulas que podem sair do contrato -->
     <fieldset class="so-glauco"><legend>Cláusulas opcionais</legend>
       <p class="sub" style="margin:0 0 4px;font-size:.85rem">O que ficar desmarcado sai do contrato, e os números se ajustam.</p>
       <label class="ck"><input type="checkbox" name="ensaios" checked><span>Incluir ensaios (2 ensaios de 1h30)</span></label>
       <label class="ck"><input type="checkbox" name="midia" checked><span>Glauco pode levar 1 pessoa para gravar a apresentação dele</span></label>
     </fieldset>
 
+    <!-- Grupo 6: roteiro musical. As linhas são criadas pelo JavaScript em #rot -->
     <fieldset><legend>Roteiro musical (Anexo I)</legend>
       <p class="sub" style="margin:0 0 4px;font-size:.85rem">Momento, música e, se quiser, o link da versão que você prefere. Sem música ainda? Deixe em branco: aparece “A definir”.</p>
       <div id="rot"></div>
@@ -135,29 +179,39 @@
     </fieldset>
   </form>
 
+  <!-- Lado direito: avisos, botões e a prévia do contrato -->
   <section>
     <div class="banner" id="banner" hidden></div>
     <div class="barra">
       <p id="aviso-vazios"></p>
+      <!-- Botão do cliente: vira link do WhatsApp quando o mínimo está preenchido -->
       <a class="ouro so-cliente" id="enviar" role="button" aria-disabled="true">Enviar para o Glauco</a>
+      <!-- Botão do Glauco: abre a impressão do navegador (escolher Salvar como PDF) -->
       <button type="button" class="ouro so-glauco" id="imprimir">Gerar PDF</button>
     </div>
     <p class="aviso" id="falta"></p>
     <p class="sub so-cliente" style="font-size:.85rem">Ao enviar, você autoriza o uso desses dados só para preparar o seu contrato. O texto abaixo é uma prévia: o Glauco revisa antes de mandar a versão final.</p>
     <p class="sub so-glauco" style="font-size:.85rem">Na janela que abrir, escolha “Salvar como PDF” como destino.</p>
+    <!-- Aqui o JavaScript escreve o texto do contrato, sempre atualizado -->
     <article id="papel" aria-live="polite"></article>
   </section>
 </main>
 
+<!-- ====== COMPORTAMENTO (JavaScript) ====== -->
 <script>
 /* ============ 1) DADOS FIXOS ============ */
+// Preços e taxas. Para mudar um valor, mexa só aqui.
 const PRECO = { A: 850, B: 1200 };   // tabela de preços
 const DESLOC = 60;                   // taxa de deslocamento em Muriaé/MG
 const EXTRA_SOM = 350;               // acréscimo da cláusula 8.5
 
 // Vocabulário por tipo de evento (mesmo conteúdo do termos-por-evento.json).
 // Tudo que está entre [colchetes] vira o campo preenchido no formulário.
+// Frase de escopo usada nos eventos que não são casamento ([__] vira a duração)
 const PADRAO = 'limita-se ao evento e aos momentos do roteiro do Anexo I, com duração prevista de [__]';
+// Vocabulário de cada tipo de evento. Campos: titulo, objeto (o que o contrato diz),
+// o e do (artigo: 'a cerimônia' ou 'o evento'), quem (quem canta), anexo (nome do roteiro),
+// escopo, menor (homenageado menor de idade?) e c2 (já começa com 2 contratantes?)
 const TERMOS = {
   casamento:     { titulo:'Cerimônia de Casamento', objeto:'na cerimônia de casamento dos CONTRATANTES', o:'a cerimônia', do:'da cerimônia', quem:'a noiva', anexo:'ROTEIRO MUSICAL DA CERIMÔNIA', escopo:'limita-se à cerimônia, não abrangendo recepção, festa ou quaisquer outros momentos do evento', menor:false, c2:true },
   quinze_anos:   { titulo:'Festa de 15 Anos', objeto:'na festa de 15 anos de [NOME DA DEBUTANTE]', o:'o evento', do:'do evento', quem:'a debutante', anexo:'ROTEIRO MUSICAL DO EVENTO', escopo:PADRAO, menor:true, c2:false, rotulo:'Nome da debutante' },
@@ -168,36 +222,55 @@ const TERMOS = {
 };
 
 /* ============ 2) FUNÇÕES AUXILIARES ============ */
+// Atalho: $('#id') no lugar do nome comprido document.querySelector('#id')
 const $ = s => document.querySelector(s);
 // esc: impede que o que a pessoa digita vire código HTML
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+// Formata número como dinheiro brasileiro: 1200 vira 1.200,00
 const brl = n => n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Troca 2027-09-04 (formato do campo de data) por 04/09/2027
 const fmtData = s => (s ? s.split('-').reverse().join('/') : '');
 // Padroniza o que a pessoa digita: CEP, hora de início ("14h30") e duração ("2h", "1h30", "45min")
+// so = 'só números': tira tudo que não é dígito
 const so = s => String(s).replace(/\D/g, '');
+// Coloca o hífen do CEP enquanto digita: 36880000 vira 36880-000
 const maskCep = v => so(v).slice(0, 8).replace(/(\d{5})(\d)/, '$1-$2');
+// Separa '14:30' em [14, 30] (hora e minuto)
 const hm = s => s.split(':').map(Number);
+// Horário no padrão do contrato: 14:30 vira 14h30 e 14:00 vira 14h
 const fHora = s => { if (!s) return ''; const [h, m] = hm(s); return m ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`; };
+// Duração no padrão do contrato: 02:00 vira 2h, 01:30 vira 1h30 e 00:45 vira 45min
 const fDur = s => { if (!s) return ''; const [h, m] = hm(s); if (!h && !m) return ''; if (!h) return `${m}min`; return m ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`; };
 
 // Valor por extenso (até 999.999 reais)
+// Listas de palavras para escrever números por extenso: unidades, dezenas e centenas
 const U = ['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
 const D = ['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
 const C = ['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+// Escreve de 1 a 999 por extenso (ex.: 850 vira 'oitocentos e cinquenta')
 function ate999(n) {
+  // 100 exato é 'cem'; de 101 a 199 é 'cento...'
   if (n === 100) return 'cem';
+  // p guarda os pedaços da frase
   const p = [];
+  // primeiro as centenas
   if (n >= 100) { p.push(C[Math.floor(n / 100)]); n %= 100; }
+  // depois dezenas e unidades (de 1 a 19 cada número tem palavra própria)
   if (n > 0) p.push(n < 20 ? U[n] : D[Math.floor(n / 10)] + (n % 10 ? ' e ' + U[n % 10] : ''));
+  // junta os pedaços com ' e '
   return p.join(' e ');
 }
+// Escreve até 999.999 por extenso, cuidando do 'mil' (1200 vira 'mil e duzentos')
 function inteiro(n) {
   if (n === 0) return 'zero';
+  // mil = a parte dos milhares; r = o resto
   const mil = Math.floor(n / 1000), r = n % 1000, s = [];
   if (mil) s.push(mil === 1 ? 'mil' : ate999(mil) + ' mil');
   if (r) s.push(ate999(r));
+  // Usa ' e ' antes do resto quando ele é menor que 100 ou redondo (mil e duzentos / mil duzentos e cinquenta)
   return s.join(r && (r < 100 || r % 100 === 0) ? ' e ' : ' ');
 }
+// Escreve um valor em reais por extenso, com centavos se houver
 function extenso(v) {
   const r = Math.floor(v), c = Math.round((v - r) * 100);
   let t = inteiro(r) + (r === 1 ? ' real' : ' reais');
@@ -209,43 +282,63 @@ function extenso(v) {
 function cpfOk(c) {
   const d = c.replace(/\D/g, '').split('').map(Number);
   if (d.length !== 11) return false;
+  // dv calcula um dígito verificador do CPF (soma dos dígitos vezes pesos decrescentes)
   const dv = n => { let s = 0; for (let i = 0; i < n; i++) s += d[i] * (n + 1 - i); const r = (s * 10) % 11; return r === 10 ? 0 : r; };
+  // O CPF é válido se os dois últimos dígitos batem com o cálculo
   return dv(9) === d[9] && dv(10) === d[10];
 }
+// Coloca pontos e traço enquanto digita: 52998224725 vira 529.982.247-25
 const maskCpf = v => v.replace(/\D/g, '').slice(0, 11).replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
 
 // Valores: tabela, valor combinado, taxa, sinal (50%) e saldo
 function valores(d) {
+  // tabela = preço do pacote; custom = valor combinado digitado pelo Glauco (se houver)
   const tabela = PRECO[d.pacote], custom = parseFloat(d.valor);
+  // Usa o valor combinado se existir; senão, o da tabela
   const base = custom > 0 ? custom : tabela;
+  // Soma a taxa de deslocamento se estiver marcada
   const total = base + (d.taxa ? DESLOC : 0);
+  // Sinal = metade do total, arredondado em centavos
   const sinal = Math.round(total * 50) / 100;
+  // Devolve tudo; o saldo é o que falta pagar depois do sinal
   return { tabela, base, total, sinal, saldo: Math.round((total - sinal) * 100) / 100 };
 }
 
 /* ============ 3) TEXTO DO CONTRATO (igual ao contrato.js) ============ */
+// Monta o texto inteiro do contrato (em HTML) a partir dos dados do formulário (d).
+// É chamada a cada mudança no formulário.
 function contrato(d) {
+  // T = vocabulário do tipo de evento; V = valores calculados; R = escreve 'R$ 1.200,00'
   const T = TERMOS[d.tipo], V = valores(d), R = x => 'R$ ' + brl(x);
+  // vazio: campo ainda não preenchido vira uma linha ____ (amarela na tela)
   const vazio = n => `<span class="vazio">${'_'.repeat(n)}</span>`;
   const p = (x, n = 12) => (x ? esc(x) : vazio(n));            // texto simples ou linha em branco
   const b = (x, n = 12) => `<b>${p(x, n)}</b>`;                 // o mesmo, em negrito
   const sub = (s, v) => esc(s).replace(/\[[^\]]*\]/g, v ? esc(v) : vazio(10)); // troca [CAMPO] pelo que foi digitado
+  // h cria o título de uma cláusula; q cria um parágrafo
   const h = t => `<h3>${t}</h3>`, q = t => `<p>${t}</p>`;
   // Endereço padronizado: Rua, nº 10, Complemento, Bairro, Cidade/UF, CEP 00000-000. Faltou algo? vira linha para completar.
   const temEnd = o => o.lg || o.nu || o.ba || o.ci;
+  // fEnd monta o endereço no padrão; filter(Boolean) tira as partes que não existem
   const fEnd = o => [o.lg ? esc(o.lg) : vazio(14), 'nº ' + (o.nu ? esc(o.nu) : vazio(4)), o.co ? esc(o.co) : '', o.ba ? esc(o.ba) : vazio(10),
     (o.ci ? esc(o.ci) : vazio(8)) + '/' + (o.uf ? esc(o.uf) : vazio(2)), o.cep ? 'CEP ' + esc(o.cep) : ''].filter(Boolean).join(', ');
+  // ct escreve um contratante: nome, CPF e endereço
   const ct = c => `${p(c.n, 22)}, CPF nº ${p(c.c)}, residente e domiciliado(a) em ${temEnd(c) ? fEnd(c) : vazio(22)}`;
   const lista = ctts.map(ct);   // quantos contratantes houver: "A; B; e C"
   const partes = lista.length > 1 ? lista.slice(0, -1).join('; ') + '; e ' + lista[lista.length - 1] : lista[0];
+  // Local do evento: nome do local + endereço, se existirem
   const temLocal = d.lnome || temEnd(loc);
   const localTxt = [d.lnome ? esc(d.lnome) : '', temEnd(loc) ? fEnd(loc) : ''].filter(Boolean).join(', ');
+  // Quem canta junto: o que foi digitado ou o padrão do tipo de evento
   const quem = d.quem ? esc(d.quem) : sub(T.quem, '');
+  // A = verdadeiro quando o pacote é o A (sem sonorização)
   const A = d.pacote === 'A';
 
   // Roteiro: linhas vazias são ignoradas; sem nenhuma, aparece "A definir"
   const linhas = rot.filter(r => r.m || r.s || r.l || r.o);
+  // Mostra o link da versão da música (clicável se começar com http)
   const versao = l => !l ? '' : /^https?:\/\/\S+$/i.test(l) ? `<br><small>Versão: <a href="${esc(l)}">${esc(l)}</a></small>` : `<br><small>Versão: ${esc(l)}</small>`;
+  // Linhas da tabela do Anexo I; música sem preencher aparece como 'A definir'
   const roteiro = (linhas.length ? linhas : [{ m: '', s: '', l: '', o: '' }]).map((r, i) =>
     `<tr><td>${i + 1}</td><td>${r.m ? esc(r.m) : 'A definir'}</td><td>${r.s ? esc(r.s) : 'A definir'}${versao(r.l)}</td><td>${esc(r.o)}</td></tr>`).join('');
 
@@ -257,6 +350,8 @@ function contrato(d) {
   const I = (h, id) => ({ h, id }), N = h => ({ h, nn: true });
   const se = (c, ...x) => (c ? x : []);
 
+  // LISTA DE CLÁUSULAS. Cada cláusula tem id, título (t) e itens (it).
+  // Quer mudar um texto do contrato? É aqui.
   const clausulas = [
     { id: 'partes', t: 'DAS PARTES', it: [
       N('<b>CONTRATADO:</b> Glauco Roberto Berbert Souza Costa, CPF nº 153.148.827-79, residente e domiciliado em Rua Alvarenga Peixoto, nº 145, Inconfidência I, Muriaé/MG, telefone (32) 98411-0428.'),
@@ -338,6 +433,7 @@ function contrato(d) {
 
   // 1ª passada: dá os números às cláusulas e aos itens e anota onde cada "id" ficou
   const ref = {};
+  // ci = posição da cláusula; k = contador dos itens dentro dela; ref guarda 'id -> número'
   clausulas.forEach((c, ci) => {
     ref['c:' + c.id] = (ci + 1) + 'ª';
     let k = 0;
@@ -348,7 +444,9 @@ function contrato(d) {
   const corpo = clausulas.map((c, ci) =>
     h(`CLÁUSULA ${ci + 1}ª – ${c.t}`) + c.it.map(x => q((x.num ? x.num + ' ' : '') + resolver(x.h))).join('')).join('');
 
+  // Bloco de assinatura: linha em cima e o nome embaixo
   const assina = n => `<div class="ass"><i></i>${n}</div>`;
+  // Junta tudo na ordem do documento: título, cláusulas, assinaturas e anexo
   return [
     '<h2>CONTRATO DE PRESTAÇÃO DE SERVIÇOS MUSICAIS</h2>',
     `<p class="tipo">${sub(T.titulo, d.nomeh)}</p>`,
@@ -370,68 +468,92 @@ function contrato(d) {
 // (Isso organiza o uso, não é uma tranca: o site é estático. O contrato final sempre passa por você.)
 const GLAUCO = location.search.includes('glauco');
 document.body.classList.toggle('glauco', GLAUCO);
+// WhatsApp do Glauco (55 + DDD + número), usado no link de envio
 const ZAP = '5532984110428';
 
+// Modelos vazios: um endereço (cep, lg = logradouro, nu = número, co = complemento,
+// ba = bairro, ci = cidade, uf) e um contratante (nome, CPF e endereço)
 const novoEnd = () => ({ cep: '', lg: '', nu: '', co: '', ba: '', ci: '', uf: '' });
 const novoCtt = () => ({ n: '', c: '', ...novoEnd() });
 let ctts = [novoCtt(), novoCtt()];            // contratantes (quantos precisar)
 let loc = novoEnd();                          // endereço do local do evento
 let rot = [{ m: '', s: '', l: '', o: '' }];   // roteiro: momento, música, link, observação
+// form = o formulário da página
 const form = $('#f');
 
 // Cria um rótulo + campo de texto que grava no objeto certo
 function campo(rotulo, valor, aoDigitar, extra = {}) {
+  // Cria o rótulo (label) com o texto do campo
   const lb = document.createElement('label'); lb.textContent = rotulo;
+  // Cria o campo (input) e já preenche com o valor guardado
   const inp = document.createElement('input'); inp.type = 'text'; Object.assign(inp, extra); inp.value = valor || '';
+  // A cada tecla, avisa quem pediu (aoDigitar); depois coloca o campo dentro do rótulo
   inp.addEventListener('input', () => aoDigitar(inp.value)); lb.appendChild(inp);
   return { lb, inp };
 }
+// par: coloca dois campos lado a lado (cols define a largura de cada um)
 const par = (a, b, cols = '1fr 1fr') => { const d = document.createElement('div'); d.className = 'duo2'; d.style.gridTemplateColumns = cols; d.append(a, b); return d; };
 
 // Bloco de endereço (CEP, rua, número, complemento, bairro, cidade, UF). Serve para contratantes e para o local.
 function blocoEndereco(box, o) {
+  // campos guarda cada input do endereço; ultimo evita buscar o mesmo CEP duas vezes
   const campos = {}; let ultimo = '';
+  // mk cria um campo do endereço que grava direto no objeto o (o[k] = o que foi digitado)
   const mk = (k, rotulo, extra) => { const c = campo(rotulo, o[k], v => { o[k] = v; atualizar(); }, extra); campos[k] = c.inp; return c.lb; };
+  // st = mensagem pequena sobre a busca do CEP
   const st = document.createElement('small'); st.className = 'aviso'; st.hidden = true;
 
   // Busca o CEP no ViaCEP e preenche rua, bairro, cidade e UF. Se der erro, a pessoa preenche na mão.
   async function buscar() {
+    // Só busca com 8 dígitos e se for um CEP diferente do último
     const n = so(o.cep); if (n.length !== 8 || n === ultimo) return; ultimo = n;
     st.hidden = false; st.style.color = 'var(--muted)'; st.textContent = 'Buscando o CEP...';
     try {
+      // Pede os dados ao ViaCEP (serviço gratuito) e lê a resposta
       const j = await (await fetch(`https://viacep.com.br/ws/${n}/json/`)).json();
       if (j.erro) throw new Error('cep');
+      // Preenche rua, bairro, cidade e UF (no objeto e na tela) e leva o cursor ao Número
       [['lg', j.logradouro], ['ba', j.bairro], ['ci', j.localidade], ['uf', j.uf]].forEach(([k, v]) => { if (v) { o[k] = v; campos[k].value = v; } });
       st.hidden = true; atualizar(); campos.nu.focus();
+    // Se der erro, avisa e deixa a pessoa preencher na mão
     } catch (e) { ultimo = ''; st.style.color = ''; st.textContent = 'Não achei esse CEP. Preencha o endereço na mão.'; }
   }
 
+  // Cria os campos do endereço na ordem em que aparecem
   const cepLb = mk('cep', 'CEP (preenche o resto sozinho)', { inputMode: 'numeric', maxLength: 9, placeholder: '00000-000' });
+  // Ao digitar o CEP: coloca o hífen, atualiza o contrato e busca o endereço
   campos.cep.addEventListener('input', () => { campos.cep.value = o.cep = maskCep(campos.cep.value); atualizar(); buscar(); });
+  // Enter no CEP também faz a busca (sem enviar o formulário)
   campos.cep.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ultimo = ''; buscar(); } });
   const lg = mk('lg', 'Logradouro (rua, avenida...)');
   const nu = mk('nu', 'Número'), co = mk('co', 'Complemento');
   const ba = mk('ba', 'Bairro');
   const ci = mk('ci', 'Cidade'), uf = mk('uf', 'UF', { maxLength: 2 });
+  // UF sempre em maiúsculas e só com letras
   campos.uf.addEventListener('input', () => { campos.uf.value = o.uf = campos.uf.value.toUpperCase().replace(/[^A-Z]/g, ''); atualizar(); });
+  // Coloca tudo na caixa, com número + complemento e cidade + UF lado a lado
   box.append(cepLb, st, lg, par(nu, co), ba, par(ci, uf, '2fr 1fr'));
 }
 
 // Desenha os cartões dos contratantes (só quando adiciona ou remove, para não perder o cursor)
 function desenharCtts() {
   const box = $('#ctts'); box.innerHTML = '';
+  // Um cartão para cada contratante
   ctts.forEach((c, i) => {
     const card = document.createElement('div'); card.className = 'cardc';
     const t = document.createElement('b'); t.textContent = 'Contratante ' + (i + 1); card.appendChild(t);
     card.appendChild(campo('Nome completo', c.n, v => { c.n = v; atualizar(); }).lb);
+    // Campo do CPF, com máscara e conferência dos dígitos
     const cp = campo('CPF', c.c, () => {}, { inputMode: 'numeric', maxLength: 14, placeholder: '000.000.000-00' });
     const av = document.createElement('small'); av.className = 'aviso'; av.hidden = true; av.textContent = 'Esse CPF parece ter algum número errado. Confira.';
+    // A cada tecla: aplica a máscara e mostra aviso vermelho se o CPF for inválido
     cp.inp.addEventListener('input', () => {
       cp.inp.value = c.c = maskCpf(cp.inp.value);
       const ruim = c.c.length === 14 && !cpfOk(c.c); cp.inp.classList.toggle('erro', ruim); av.hidden = !ruim; atualizar();
     });
     card.append(cp.lb, av);
     blocoEndereco(card, c);
+    // Só do 2º contratante em diante existe o botão de remover
     if (i > 0) {
       const x = document.createElement('button'); x.type = 'button'; x.textContent = 'Remover este contratante'; x.style.marginTop = '12px';
       x.onclick = () => { ctts.splice(i, 1); desenharCtts(); atualizar(); }; card.appendChild(x);
@@ -439,18 +561,23 @@ function desenharCtts() {
     box.appendChild(card);
   });
 }
+// Desenha o endereço do local do evento (é o mesmo bloco usado pelos contratantes)
 function desenharLocal() { $('#loc-end').innerHTML = ''; blocoEndereco($('#loc-end'), loc); }
 
 // Desenha as linhas do roteiro
 function desenharRoteiro() {
   const box = $('#rot'); box.innerHTML = '';
+  // Uma linha para cada música
   rot.forEach((r, i) => {
     const div = document.createElement('div'); div.className = 'linha';
+    // Cria 4 campos por música: momento, música, link e observação
     [['m', 'Momento (ex.: entrada da noiva)'], ['s', 'Música – artista'], ['l', 'Link da versão (YouTube, Spotify...)'], ['o', 'Observação (ex.: só até o refrão)']].forEach(([k, ph]) => {
       const inp = document.createElement('input'); inp.placeholder = ph; inp.value = r[k] || ''; inp.setAttribute('aria-label', ph + ' · linha ' + (i + 1));
+      // O campo de link usa o teclado de endereço da internet no celular
       if (k === 'l') { inp.type = 'url'; inp.inputMode = 'url'; }
       inp.oninput = () => { r[k] = inp.value.trim(); atualizar(); }; div.appendChild(inp);
     });
+    // Botão de remover (sempre sobra pelo menos 1 linha)
     const x = document.createElement('button'); x.type = 'button'; x.textContent = 'Remover esta música';
     x.onclick = () => { rot.splice(i, 1); if (!rot.length) rot.push({ m: '', s: '', l: '', o: '' }); desenharRoteiro(); atualizar(); };
     div.appendChild(x); box.appendChild(div);
@@ -460,29 +587,40 @@ function desenharRoteiro() {
 // Lê os campos simples do formulário (os que têm "name")
 function ler() {
   const d = {};
+  // Percorre todo campo com name e guarda em d (caixinha = true/false; o resto = texto)
   document.querySelectorAll('#f [name]').forEach(el => { d[el.name] = el.type === 'checkbox' ? el.checked : el.value.trim(); });
   return d;
 }
 
 // Roda a cada mudança: mostra/esconde campos, atualiza valores, contrato e o link de envio
 function atualizar() {
+  // Lê o formulário, pega o vocabulário do tipo de evento e calcula os valores
   const d = ler(), T = TERMOS[d.tipo], V = valores(d);
+  // Mostra o campo de nome só quando o tipo de evento pede (ou se for menor de idade)
   $('#l-nomeh').hidden = !(T.rotulo || d.menor);
   $('#t-nomeh').textContent = T.rotulo || 'Nome do(a) homenageado(a)';
+  // Casamento não tem campo de duração
   $('#l-dur').hidden = d.tipo === 'casamento';
+  // Atualiza a caixa de total, sinal e saldo
   $('#resumo').innerHTML = `Total: <b>R$ ${brl(V.total)}</b><br>Sinal na assinatura: R$ ${brl(V.sinal)} · Saldo até 1 dia antes: R$ ${brl(V.saldo)}`;
+  // Reescreve o contrato na tela
   $('#papel').innerHTML = contrato(d);
+  // Conta os campos em branco (os amarelos)
   const n = document.querySelectorAll('#papel .vazio').length;
   $('#aviso-vazios').textContent = n ? `${n} campo(s) em branco, marcados em amarelo.` + (GLAUCO ? ' No PDF viram linhas para preencher à mão.' : '') : 'Todos os campos preenchidos.';
+  // Para o cliente: atualiza o link do WhatsApp (espera 0,25 s depois da última tecla)
   if (!GLAUCO) { clearTimeout(atualizar.t); atualizar.t = setTimeout(prepararEnvio, 250); }
 }
 
 /* ---------- Envio do cliente para o Glauco (sem servidor) ----------
    Os dados viram um código dentro do link (depois do "#", que não vai para nenhum servidor).
    O cliente manda esse link pelo WhatsApp; o Glauco abre e o formulário já vem preenchido. */
+// b64 e unb64 transformam bytes em texto seguro para usar em link (base64) e voltam
 const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+// estado = tudo que a pessoa preencheu (vira o código do link)
 const estado = () => ({ d: ler(), ctts, loc, rot });
+// Dados -> código curto: transforma em JSON, comprime (gzip, se o navegador souber) e converte em base64
 async function empacotar(obj) {
   const bytes = new TextEncoder().encode(JSON.stringify(obj));
   if (window.CompressionStream) { // comprime quando o navegador sabe (link menor)
@@ -491,6 +629,7 @@ async function empacotar(obj) {
   }
   return 'p' + b64(bytes);
 }
+// Caminho de volta: código do link -> dados
 async function desempacotar(s) {
   const raw = unb64(s.slice(1));
   if (s[0] === 'g') { const z = new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip')); return JSON.parse(await new Response(z).text()); }
@@ -503,6 +642,7 @@ function aplicar(s) {                        // coloca os dados recebidos nos ca
   if (s.rot && s.rot.length) rot = s.rot.map(r => ({ m: '', s: '', l: '', o: '', ...r }));
   desenharCtts(); desenharLocal(); desenharRoteiro(); atualizar();
 }
+// Confere o mínimo (nome, CPF, data), monta o link com os dados e liga o botão do WhatsApp
 async function prepararEnvio() {
   const d = ler(), falta = [], a = $('#enviar');
   if (!ctts[0].n) falta.push('nome do contratante');
@@ -511,12 +651,15 @@ async function prepararEnvio() {
   if (!d.data) falta.push('data do evento');
   $('#falta').textContent = falta.length ? 'Para enviar, falta: ' + falta.join(', ') + '.' : '';
   if (falta.length) { a.setAttribute('aria-disabled', 'true'); a.removeAttribute('href'); return; }
+  // O link leva para esta mesma página, em modo Glauco, com os dados depois do #
   const link = location.href.split('#')[0].split('?')[0] + '?glauco#d=' + await empacotar(estado());
   const msg = 'Olá, Glauco! Preenchi os dados do contrato do meu evento. Toque no link para revisar:\n\n' + link;
+  // wa.me abre o WhatsApp já com a mensagem pronta
   a.href = `https://wa.me/${ZAP}?text=` + encodeURIComponent(msg); a.target = '_blank'; a.rel = 'noopener'; a.removeAttribute('aria-disabled');
 }
 
 /* ---------- Eventos ---------- */
+// Qualquer digitação no formulário atualiza o contrato
 form.addEventListener('input', atualizar);
 form.addEventListener('change', e => {
   if (e.target.name === 'tipo') {            // ao trocar o tipo, ajusta "menor" e a quantidade inicial de contratantes
@@ -526,12 +669,16 @@ form.addEventListener('change', e => {
   }
   atualizar();
 });
+// Impede o formulário de recarregar a página quando alguém aperta Enter
 form.addEventListener('submit', e => e.preventDefault());
+// Botões de adicionar contratante, adicionar música e gerar PDF
 $('#mais-c').onclick = () => { ctts.push(novoCtt()); desenharCtts(); atualizar(); };
 $('#mais').onclick = () => { rot.push({ m: '', s: '', l: '', o: '' }); desenharRoteiro(); };
 $('#imprimir').onclick = () => window.print();
 
+// Primeira desenhada da tela, ao abrir a página
 desenharCtts(); desenharLocal(); desenharRoteiro(); atualizar();
+// Se a página abriu por um link com dados (#d=...), carrega esses dados no formulário
 if (location.hash.startsWith('#d=')) {       // abriu por um link com dados
   desempacotar(location.hash.slice(3)).then(s => {
     aplicar(s); const b = $('#banner'); b.hidden = false;
