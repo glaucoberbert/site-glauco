@@ -527,6 +527,20 @@
       setTimeout(function () { botao.textContent = 'Copiar'; }, 2000);
     });
   })();
+  // ---------- ACORDAR O APP DE CONTAS ----------
+  // O app de contas fica no Render (plano gratuito) e "dorme" depois de 15 minutos sem visitas.
+  // Quando alguém abre o site, fazemos um pedido leve em segundo plano (/ping) para acordá-lo.
+  // Nenhum dado da pessoa é enviado.
+  const URL_DO_APP = 'https://app-glauco.onrender.com';
+
+  (function () {
+    // Sem endereço configurado, não faz nada
+    if (!URL_DO_APP) return;
+    try {
+      // 'no-cors' = só "bate na porta", não precisamos ler a resposta
+      fetch(URL_DO_APP + '/ping', { mode: 'no-cors', cache: 'no-store' }).catch(function () {});
+    } catch (e) { /* navegador antigo: ignora */ }
+  })();
 </script>
 </body>
 </html>
